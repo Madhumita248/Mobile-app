@@ -294,7 +294,14 @@ class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
               ),
             ),
             const SizedBox(height: AppConstants.spacingLg),
-            const SectionHeader(title: 'Emergency Helplines'),
+            SectionHeader(
+              title: 'Emergency Helplines',
+              trailing: TextButton(
+                onPressed: () => Navigator.of(context)
+                    .pushNamed(AppRoutes.emergencyContacts),
+                child: const Text('Full Directory'),
+              ),
+            ),
             Card(
               child: Column(
                 children: [

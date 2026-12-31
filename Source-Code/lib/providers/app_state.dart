@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/emergency_contact.dart';
 import '../models/learning_module.dart';
 import '../models/user_preferences.dart';
 import '../models/user_profile.dart';
@@ -20,6 +21,7 @@ class AppState extends ChangeNotifier {
   final Set<String> _completedTopicIds = <String>{};
   final Set<String> _checkedPreventionTipIds = <String>{};
   final Set<String> _completedLessonIds = <String>{};
+  final List<EmergencyContact> _customEmergencyContacts = <EmergencyContact>[];
 
   int get selectedTabIndex => _selectedTabIndex;
   ThemeMode get themeMode => _themeMode;
@@ -29,6 +31,8 @@ class AppState extends ChangeNotifier {
   Set<String> get checkedPreventionTipIds =>
       Set.unmodifiable(_checkedPreventionTipIds);
   Set<String> get completedLessonIds => Set.unmodifiable(_completedLessonIds);
+  List<EmergencyContact> get customEmergencyContacts =>
+      List.unmodifiable(_customEmergencyContacts);
 
   bool isTopicCompleted(String topicId) => _completedTopicIds.contains(topicId);
   bool isPreventionTipChecked(String tipId) =>
@@ -97,6 +101,19 @@ class AppState extends ChangeNotifier {
     final before = _completedLessonIds.length;
     _completedLessonIds.removeAll(ids);
     if (_completedLessonIds.length != before) {
+      notifyListeners();
+    }
+  }
+
+  void addCustomEmergencyContact(EmergencyContact contact) {
+    _customEmergencyContacts.add(contact);
+    notifyListeners();
+  }
+
+  void removeCustomEmergencyContact(String id) {
+    final before = _customEmergencyContacts.length;
+    _customEmergencyContacts.removeWhere((contact) => contact.id == id);
+    if (_customEmergencyContacts.length != before) {
       notifyListeners();
     }
   }

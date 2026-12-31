@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/models/audience_safety_guide.dart';
+import 'package:gasguard/models/emergency_contact.dart';
 import 'package:gasguard/models/emergency_dos_donts.dart';
 import 'package:gasguard/models/emergency_step.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
@@ -1019,6 +1020,93 @@ void main() {
     expect(kQuickSafetyFacts.length, 4);
     expect(kPocketReferenceText, contains('1906'));
     expect(kPocketReferenceText, contains('SHUT'));
+  });
+
+  testWidgets('Emergency Contacts searches, filters, adds, and deletes local contacts', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+
+    expect(find.text('Emergency Contacts'), findsOneWidget);
+    await tester.tap(find.text('Emergency Contacts'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verified Helplines'), findsOneWidget);
+    expect(find.text('8 contacts'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Gas Providers'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 contacts'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Bharatgas (BPCL) SmartLine'),
+      200,
+      scrollable: scrollable,
+    );
+    expect(find.text('Bharatgas (BPCL) SmartLine'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.widgetWithText(ChoiceChip, 'All'),
+      -200,
+      scrollable: scrollable,
+    );
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Add local contact'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Contact Name'),
+      'City PNG Helpline',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Phone Number'),
+      '1800-111-222',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('9 contacts'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('City PNG Helpline'),
+      200,
+      scrollable: scrollable,
+    );
+    expect(find.text('City PNG Helpline'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      -200,
+      scrollable: scrollable,
+    );
+    await tester.enterText(find.byType(TextField), 'City PNG');
+    await tester.pumpAndSettle();
+    expect(find.text('1 contact'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byTooltip('Delete contact'),
+      200,
+      scrollable: scrollable,
+    );
+    await tester.tap(find.byTooltip('Delete contact'));
+    await tester.pumpAndSettle();
+    expect(find.text('No Matching Contacts'), findsOneWidget);
+  });
+
+  test('Verified emergency contacts catalog contains services and gas providers', () {
+    expect(kVerifiedEmergencyContacts.length, 8);
+    expect(
+      kVerifiedEmergencyContacts
+          .where((c) => c.category == ContactCategory.emergencyService)
+          .length,
+      5,
+    );
+    expect(
+      kVerifiedEmergencyContacts
+          .where((c) => c.category == ContactCategory.gasProvider)
+          .length,
+      3,
+    );
+    expect(kVerifiedEmergencyContacts.every((c) => c.isVerified), isTrue);
+    expect(kVerifiedEmergencyContacts.first.matchesQuery('1906'), isTrue);
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {
