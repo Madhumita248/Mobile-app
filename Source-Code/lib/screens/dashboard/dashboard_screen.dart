@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import '../../models/gas_status.dart';
 import '../../routes/app_routes.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/app_colors.dart';
 import '../../widgets/empty_state_card.dart';
 import '../../widgets/section_header.dart';
 
@@ -31,10 +31,10 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 26,
-                  backgroundColor: AppTheme.safeColor.withValues(alpha: 0.14),
+                  backgroundColor: AppColors.teal.withValues(alpha: 0.14),
                   child: const Icon(
                     Icons.shield_outlined,
-                    color: AppTheme.safeColor,
+                    color: AppColors.teal,
                     size: 28,
                   ),
                 ),

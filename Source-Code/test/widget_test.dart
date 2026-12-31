@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/theme/app_colors.dart';
+import 'package:gasguard/theme/app_theme.dart';
 
 void main() {
   testWidgets('GasGuard shell renders tabs and navigates between screens', (tester) async {
@@ -35,5 +37,18 @@ void main() {
     await tester.tap(find.byTooltip('Usage History'));
     await tester.pumpAndSettle();
     expect(find.text('No Usage Records Yet'), findsOneWidget);
+  });
+
+  test('AppTheme configures navy, teal, orange, and white palette', () {
+    final light = AppTheme.light.colorScheme;
+    final dark = AppTheme.dark.colorScheme;
+
+    expect(light.primary, AppColors.navy);
+    expect(light.secondary, AppColors.teal);
+    expect(light.tertiary, AppColors.orange);
+    expect(light.surface, AppColors.white);
+    expect(dark.secondary, AppColors.teal);
+    expect(AppTheme.light.scaffoldBackgroundColor, AppColors.scaffoldLight);
+    expect(AppTheme.dark.scaffoldBackgroundColor, AppColors.scaffoldDark);
   });
 }
