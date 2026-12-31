@@ -7,6 +7,7 @@ import '../screens/auth/registration_screen.dart';
 import '../screens/cylinders/cylinders_screen.dart';
 import '../screens/learn/gas_types_screen.dart';
 import '../screens/learn/leak_causes_screen.dart';
+import '../screens/learn/warning_signs_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/preferences/preferences_screen.dart';
 import '../screens/profile/profile_screen.dart';
@@ -27,6 +28,7 @@ abstract final class AppRoutes {
   static const String preferences = '/preferences';
   static const String gasTypes = '/gas-types';
   static const String leakCauses = '/leak-causes';
+  static const String warningSigns = '/warning-signs';
   static const String cylinders = '/cylinders';
   static const String alerts = '/alerts';
   static const String safety = '/safety';
@@ -44,6 +46,7 @@ abstract final class AppRoutes {
       preferences: (_) => PreferencesScreen(appState: appState),
       gasTypes: (_) => const GasTypesScreen(),
       leakCauses: (_) => const LeakCausesScreen(),
+      warningSigns: (_) => const WarningSignsScreen(),
       cylinders: (_) => const _StandalonePage(
             title: 'Cylinders',
             child: CylindersScreen(),

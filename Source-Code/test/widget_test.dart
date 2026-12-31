@@ -6,6 +6,7 @@ import 'package:gasguard/models/gas_type_info.dart';
 import 'package:gasguard/models/safety_topic.dart';
 import 'package:gasguard/models/user_preferences.dart';
 import 'package:gasguard/models/user_profile.dart';
+import 'package:gasguard/models/warning_sign.dart';
 import 'package:gasguard/routes/app_routes.dart';
 import 'package:gasguard/screens/auth/login_screen.dart';
 import 'package:gasguard/screens/auth/registration_screen.dart';
@@ -17,6 +18,7 @@ import 'package:gasguard/theme/app_theme.dart';
 import 'package:gasguard/utils/validators.dart';
 import 'package:gasguard/widgets/gasguard_logo.dart';
 import 'package:gasguard/widgets/safety_illustration.dart';
+import 'package:gasguard/widgets/warning_sign_illustration.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -338,9 +340,15 @@ void main() {
     expect(find.text('Safety Learning Hub'), findsOneWidget);
     expect(find.text('0 of 8 completed'), findsOneWidget);
 
-    await tester.ensureVisible(find.byType(TextField));
+    final searchInput = find.byType(TextField);
+    await tester.scrollUntilVisible(
+      searchInput,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(searchInput);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'carbon');
+    await tester.enterText(searchInput, 'carbon');
     await tester.pumpAndSettle();
     expect(find.text('1 topic'), findsOneWidget);
     expect(find.text('Carbon Monoxide Risks'), findsOneWidget);
@@ -532,6 +540,53 @@ void main() {
       kGasLeakCauses.where((c) => c.riskLevel == LeakRiskLevel.high).length,
       5,
     );
+  });
+
+  testWidgets('Warning Signs opens from Learn with illustrations and filters', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Learn'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final signsTile = find.text('Warning Signs');
+    await tester.scrollUntilVisible(
+      signsTile,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(signsTile);
+    await tester.pumpAndSettle();
+    await tester.tap(signsTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Spot the Signs Early'), findsOneWidget);
+    expect(find.text('6 signs'), findsOneWidget);
+    expect(find.byType(WarningSignIllustration), findsWidgets);
+
+    final immediateChip = find.widgetWithText(ChoiceChip, 'Immediate Action');
+    await tester.ensureVisible(immediateChip);
+    await tester.pumpAndSettle();
+    await tester.tap(immediateChip);
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 signs'), findsOneWidget);
+    expect(find.text('Rotten-Egg or Sulfur Odor'), findsOneWidget);
+  });
+
+  test('Warning signs catalog covers all 6 distinct visual scenes', () {
+    expect(kGasWarningSigns.length, 6);
+    final visuals = kGasWarningSigns.map((s) => s.visual).toSet();
+    expect(visuals.length, WarningSignVisual.values.length);
+    for (final sign in kGasWarningSigns) {
+      expect(sign.title, isNotEmpty);
+      expect(sign.explanation, isNotEmpty);
+      expect(sign.whatToDo, isNotEmpty);
+    }
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {
