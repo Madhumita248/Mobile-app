@@ -7,9 +7,14 @@ import 'theme/app_theme.dart';
 
 /// Root widget for the GasGuard application.
 class GasGuardApp extends StatefulWidget {
-  const GasGuardApp({super.key, this.appState});
+  const GasGuardApp({
+    super.key,
+    this.appState,
+    this.initialRoute = AppRoutes.splash,
+  });
 
   final AppState? appState;
+  final String initialRoute;
 
   @override
   State<GasGuardApp> createState() => _GasGuardAppState();
@@ -45,7 +50,7 @@ class _GasGuardAppState extends State<GasGuardApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _appState.themeMode,
-          initialRoute: AppRoutes.home,
+          initialRoute: widget.initialRoute,
           routes: AppRoutes.buildRoutes(_appState),
         );
       },

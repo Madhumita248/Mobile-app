@@ -1,12 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
+import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/routes/app_routes.dart';
+import 'package:gasguard/screens/main_shell.dart';
+import 'package:gasguard/screens/splash/splash_screen.dart';
 import 'package:gasguard/theme/app_colors.dart';
 import 'package:gasguard/theme/app_theme.dart';
 import 'package:gasguard/widgets/gasguard_logo.dart';
 
 void main() {
-  testWidgets('GasGuard shell renders tabs and navigates between screens', (tester) async {
+  testWidgets('Splash screen shows logo and app name then opens main shell', (tester) async {
     await tester.pumpWidget(const GasGuardApp());
+
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.byType(GasGuardLogo), findsOneWidget);
+    expect(find.text(AppConstants.appTagline), findsOneWidget);
+    expect(
+      find.text(AppConstants.appName, findRichText: true),
+      findsOneWidget,
+    );
+
+    await tester.pump(const Duration(milliseconds: 2300));
+    await tester.pumpAndSettle();
+    expect(find.byType(MainShell), findsOneWidget);
+  });
+
+  testWidgets('GasGuard shell renders tabs and navigates between screens', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
     expect(find.byType(GasGuardLogoWordmark), findsOneWidget);
     expect(find.byType(GasGuardLogo), findsOneWidget);
@@ -34,7 +54,7 @@ void main() {
   });
 
   testWidgets('Dashboard navigates to usage history screen', (tester) async {
-    await tester.pumpWidget(const GasGuardApp());
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
     await tester.tap(find.byTooltip('Usage History'));
     await tester.pumpAndSettle();
