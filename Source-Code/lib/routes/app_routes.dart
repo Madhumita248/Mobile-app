@@ -1,12 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../screens/home_screen.dart';
+import '../providers/app_state.dart';
+import '../screens/main_shell.dart';
+import '../screens/settings/settings_screen.dart';
+import '../screens/usage/usage_history_screen.dart';
 
 /// Named route identifiers and route builder registry for GasGuard.
 abstract final class AppRoutes {
   static const String home = '/';
+  static const String usageHistory = '/usage-history';
+  static const String settings = '/settings';
 
-  static Map<String, WidgetBuilder> get routes => {
-        home: (_) => const HomeScreen(),
-      };
+  static Map<String, WidgetBuilder> buildRoutes(AppState appState) {
+    return {
+      home: (_) => MainShell(appState: appState),
+      usageHistory: (_) => const UsageHistoryScreen(),
+      settings: (_) => SettingsScreen(appState: appState),
+    };
+  }
 }

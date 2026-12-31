@@ -1,0 +1,6 @@
+/// Storage abstraction for persisting GasGuard preferences and local data.
+abstract interface class StorageService {
+  Future<String?> readString(String key);
+  Future<void> writeString(String key, String value);
+  Future<void> remove(String key);
+}
