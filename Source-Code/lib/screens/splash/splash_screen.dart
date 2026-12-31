@@ -44,12 +44,12 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _controller.forward();
 
-    _navigationTimer = Timer(widget.duration, _goToHome);
+    _navigationTimer = Timer(widget.duration, _goToNext);
   }
 
-  void _goToHome() {
+  void _goToNext() {
     if (!mounted) return;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+    Navigator.of(context).pushReplacementNamed(AppRoutes.welcome);
   }
 
   @override

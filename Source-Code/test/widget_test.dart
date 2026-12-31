@@ -4,12 +4,14 @@ import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/routes/app_routes.dart';
 import 'package:gasguard/screens/main_shell.dart';
 import 'package:gasguard/screens/splash/splash_screen.dart';
+import 'package:gasguard/screens/welcome/welcome_screen.dart';
 import 'package:gasguard/theme/app_colors.dart';
 import 'package:gasguard/theme/app_theme.dart';
 import 'package:gasguard/widgets/gasguard_logo.dart';
+import 'package:gasguard/widgets/safety_illustration.dart';
 
 void main() {
-  testWidgets('Splash screen shows logo and app name then opens main shell', (tester) async {
+  testWidgets('Splash navigates to welcome screen and Get Started opens main shell', (tester) async {
     await tester.pumpWidget(const GasGuardApp());
 
     expect(find.byType(SplashScreen), findsOneWidget);
@@ -21,6 +23,13 @@ void main() {
     );
 
     await tester.pump(const Duration(milliseconds: 2300));
+    await tester.pumpAndSettle();
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+    expect(find.byType(SafetyIllustration), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Get Started'));
+    await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
     expect(find.byType(MainShell), findsOneWidget);
   });
