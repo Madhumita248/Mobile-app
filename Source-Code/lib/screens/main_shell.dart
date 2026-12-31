@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_constants.dart';
 import '../providers/app_state.dart';
 import '../routes/app_routes.dart';
+import '../widgets/gasguard_logo.dart';
 import 'alerts/alerts_screen.dart';
 import 'cylinders/cylinders_screen.dart';
 import 'dashboard/dashboard_screen.dart';
@@ -39,7 +40,9 @@ class MainShell extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(_titles[selectedIndex]),
+            title: selectedIndex == 0
+                ? const GasGuardLogoWordmark(onDark: true)
+                : Text(_titles[selectedIndex]),
             actions: [
               IconButton(
                 tooltip: 'Usage History',

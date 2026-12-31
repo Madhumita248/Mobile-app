@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../providers/app_state.dart';
+import '../../widgets/gasguard_logo.dart';
 import '../../widgets/section_header.dart';
 
 /// Application preferences, appearance mode, and safety notification settings.
@@ -56,7 +57,7 @@ class SettingsScreen extends StatelessWidget {
               const SectionHeader(title: 'About'),
               const Card(
                 child: ListTile(
-                  leading: Icon(Icons.shield_outlined),
+                  leading: GasGuardLogo(size: 40),
                   title: Text(AppConstants.appName),
                   subtitle: Text('Version ${AppConstants.appVersion}'),
                 ),

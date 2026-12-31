@@ -48,6 +48,11 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   image_path: "../assets/icon.png"
+  web:
+    generate: true
+    image_path: "../assets/icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#0B1F3A"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

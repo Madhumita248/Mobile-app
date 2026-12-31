@@ -1,14 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
-import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/theme/app_colors.dart';
 import 'package:gasguard/theme/app_theme.dart';
+import 'package:gasguard/widgets/gasguard_logo.dart';
 
 void main() {
   testWidgets('GasGuard shell renders tabs and navigates between screens', (tester) async {
     await tester.pumpWidget(const GasGuardApp());
 
-    expect(find.text(AppConstants.appName), findsOneWidget);
+    expect(find.byType(GasGuardLogoWordmark), findsOneWidget);
+    expect(find.byType(GasGuardLogo), findsOneWidget);
     expect(find.text('Dashboard'), findsOneWidget);
     expect(find.text('Cylinders'), findsOneWidget);
     expect(find.text('Alerts'), findsOneWidget);
@@ -29,6 +30,7 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Theme Mode'), findsOneWidget);
+    expect(find.byType(GasGuardLogo), findsOneWidget);
   });
 
   testWidgets('Dashboard navigates to usage history screen', (tester) async {
