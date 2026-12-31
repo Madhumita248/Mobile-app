@@ -39,4 +39,9 @@ abstract final class Validators {
     }
     return null;
   }
+
+  static String? loginPassword(String? value) {
+    if ((value ?? '').isEmpty) return 'Please enter your password.';
+    return null;
+  }
 }

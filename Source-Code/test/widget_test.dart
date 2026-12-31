@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/routes/app_routes.dart';
+import 'package:gasguard/screens/auth/login_screen.dart';
 import 'package:gasguard/screens/auth/registration_screen.dart';
 import 'package:gasguard/screens/main_shell.dart';
 import 'package:gasguard/screens/splash/splash_screen.dart';
@@ -72,6 +73,52 @@ void main() {
     expect(find.byType(MainShell), findsOneWidget);
   });
 
+  testWidgets('Login validates fields, handles forgot password, and opens main shell', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.login));
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.text('Email Address'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Forgot Password?'), findsOneWidget);
+
+    final signInButton = find.widgetWithText(FilledButton, 'Sign In');
+    await tester.ensureVisible(signInButton);
+    await tester.pumpAndSettle();
+    await tester.tap(signInButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your password.'), findsOneWidget);
+
+    // Forgot Password dialog flow
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset Password'), findsOneWidget);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextFormField),
+      ),
+      'madhu@example.com',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Send Reset Link'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('madhu@example.com'), findsOneWidget);
+
+    // Valid sign-in
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email Address'), 'madhu@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'anypass');
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+
+    await tester.ensureVisible(signInButton);
+    await tester.pumpAndSettle();
+    await tester.tap(signInButton);
+    await tester.pumpAndSettle();
+    expect(find.byType(MainShell), findsOneWidget);
+  });
+
   test('Validators reject invalid registration values', () {
     expect(Validators.name('A'), isNotNull);
     expect(Validators.name('Madhumita'), isNull);
@@ -82,6 +129,8 @@ void main() {
     expect(Validators.password('short'), isNotNull);
     expect(Validators.password('abcdefgh'), isNotNull);
     expect(Validators.password('SafeGas123'), isNull);
+    expect(Validators.loginPassword(''), isNotNull);
+    expect(Validators.loginPassword('secret'), isNull);
   });
 
   testWidgets('GasGuard shell renders tabs and navigates between screens', (tester) async {

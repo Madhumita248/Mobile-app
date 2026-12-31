@@ -173,6 +173,23 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ),
                 ),
                 const SizedBox(height: AppConstants.spacingSm),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Already have an account?',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context)
+                          .pushReplacementNamed(AppRoutes.login),
+                      style: TextButton.styleFrom(
+                        foregroundColor: isDark ? AppColors.tealLight : AppColors.teal,
+                      ),
+                      child: const Text('Sign In'),
+                    ),
+                  ],
+                ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pushNamedAndRemoveUntil(
                     AppRoutes.home,

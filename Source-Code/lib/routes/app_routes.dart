@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/app_state.dart';
+import '../screens/auth/login_screen.dart';
 import '../screens/auth/registration_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/settings/settings_screen.dart';
@@ -13,6 +14,7 @@ abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String welcome = '/welcome';
   static const String register = '/register';
+  static const String login = '/login';
   static const String home = '/';
   static const String usageHistory = '/usage-history';
   static const String settings = '/settings';
@@ -22,6 +24,7 @@ abstract final class AppRoutes {
       splash: (_) => const SplashScreen(),
       welcome: (_) => const WelcomeScreen(),
       register: (_) => const RegistrationScreen(),
+      login: (_) => const LoginScreen(),
       home: (_) => MainShell(appState: appState),
       usageHistory: (_) => const UsageHistoryScreen(),
       settings: (_) => SettingsScreen(appState: appState),
