@@ -3,6 +3,7 @@ import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_type_info.dart';
+import 'package:gasguard/models/prevention_tip.dart';
 import 'package:gasguard/models/safety_topic.dart';
 import 'package:gasguard/models/user_preferences.dart';
 import 'package:gasguard/models/user_profile.dart';
@@ -398,7 +399,7 @@ void main() {
     final searchField = find.byType(TextField);
     await tester.scrollUntilVisible(
       searchField,
-      -200,
+      200,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.ensureVisible(searchField);
@@ -586,6 +587,74 @@ void main() {
       expect(sign.title, isNotEmpty);
       expect(sign.explanation, isNotEmpty);
       expect(sign.whatToDo, isNotEmpty);
+    }
+  });
+
+  testWidgets('Prevention Guide checks off tips, filters categories, and resets', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Learn'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final guideTile = find.text('Prevention Guide');
+    await tester.scrollUntilVisible(
+      guideTile,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(guideTile);
+    await tester.pumpAndSettle();
+    await tester.tap(guideTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prevent Leaks First'), findsOneWidget);
+    expect(find.text('0 of 12 done'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    final firstTip = find.text('Turn off the regulator at night');
+    await tester.scrollUntilVisible(firstTip, 200, scrollable: scrollable);
+    await tester.ensureVisible(firstTip);
+    await tester.pumpAndSettle();
+    await tester.tap(firstTip);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('1 of 12 done'),
+      -200,
+      scrollable: scrollable,
+    );
+    expect(find.text('1 of 12 done'), findsOneWidget);
+
+    final dailyChip = find.widgetWithText(ChoiceChip, 'Daily Habits');
+    await tester.scrollUntilVisible(dailyChip, 200, scrollable: scrollable);
+    await tester.ensureVisible(dailyChip);
+    await tester.pumpAndSettle();
+    await tester.tap(dailyChip);
+    await tester.pumpAndSettle();
+    expect(find.text('3 tips'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Reset checklist'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('0 of 12 done'),
+      -200,
+      scrollable: scrollable,
+    );
+    expect(find.text('0 of 12 done'), findsOneWidget);
+  });
+
+  test('Prevention tips catalog covers all four categories evenly', () {
+    expect(kPreventionTips.length, 12);
+    for (final category in PreventionCategory.values) {
+      expect(
+        kPreventionTips.where((t) => t.category == category).length,
+        3,
+      );
     }
   });
 

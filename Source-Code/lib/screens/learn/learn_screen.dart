@@ -262,6 +262,38 @@ class _LearnScreenState extends State<LearnScreen> {
                   Navigator.of(context).pushNamed(AppRoutes.warningSigns),
             ),
           ),
+          const SizedBox(height: AppConstants.spacingSm),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            color: isDark
+                ? AppColors.navyLight.withValues(alpha: 0.7)
+                : const Color(0xFFEAF0F6),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+              side: BorderSide(
+                color: isDark ? AppColors.borderDark : AppColors.borderLight,
+              ),
+            ),
+            child: ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.navy,
+                child: Icon(
+                  Icons.verified_user_outlined,
+                  color: AppColors.white,
+                ),
+              ),
+              title: const Text(
+                'Prevention Guide',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Practical safety habits and interactive checklist',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.preventionGuide),
+            ),
+          ),
           const SizedBox(height: AppConstants.spacingMd),
           TextField(
             controller: _searchController,
