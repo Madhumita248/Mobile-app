@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_type_info.dart';
 import 'package:gasguard/models/safety_topic.dart';
 import 'package:gasguard/models/user_preferences.dart';
@@ -337,6 +338,8 @@ void main() {
     expect(find.text('Safety Learning Hub'), findsOneWidget);
     expect(find.text('0 of 8 completed'), findsOneWidget);
 
+    await tester.ensureVisible(find.byType(TextField));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'carbon');
     await tester.pumpAndSettle();
     expect(find.text('1 topic'), findsOneWidget);
@@ -377,9 +380,22 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('1 of 8 completed'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('1 of 8 completed'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'zzznomatch');
+    final searchField = find.byType(TextField);
+    await tester.scrollUntilVisible(
+      searchField,
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(searchField);
+    await tester.pumpAndSettle();
+    await tester.enterText(searchField, 'zzznomatch');
     await tester.pumpAndSettle();
     expect(find.text('No Matching Topics'), findsOneWidget);
 
@@ -465,6 +481,56 @@ void main() {
     expect(
       kGasTypeGuides.firstWhere((g) => g.code == 'CO').isHazardOnly,
       isTrue,
+    );
+  });
+
+  testWidgets('Causes of Gas Leaks opens from Learn and filters by risk level', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Learn'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final causesTile = find.text('Causes of Gas Leaks');
+    await tester.scrollUntilVisible(
+      causesTile,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(causesTile);
+    await tester.pumpAndSettle();
+    await tester.tap(causesTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Understand Leak Risks'), findsOneWidget);
+    expect(find.text('8 causes'), findsOneWidget);
+
+    final highChip = find.widgetWithText(ChoiceChip, 'High Risk');
+    await tester.ensureVisible(highChip);
+    await tester.pumpAndSettle();
+    await tester.tap(highChip);
+    await tester.pumpAndSettle();
+
+    expect(find.text('5 causes'), findsOneWidget);
+    expect(find.text('Worn or Cracked Gas Hose'), findsOneWidget);
+  });
+
+  test('Gas leak causes catalog has complete warnings and prevention tips', () {
+    expect(kGasLeakCauses.length, 8);
+    for (final cause in kGasLeakCauses) {
+      expect(cause.id, isNotEmpty);
+      expect(cause.title, isNotEmpty);
+      expect(cause.summary, isNotEmpty);
+      expect(cause.warningSign, isNotEmpty);
+      expect(cause.preventionTip, isNotEmpty);
+    }
+    expect(
+      kGasLeakCauses.where((c) => c.riskLevel == LeakRiskLevel.high).length,
+      5,
     );
   });
 

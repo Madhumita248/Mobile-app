@@ -202,6 +202,36 @@ class _LearnScreenState extends State<LearnScreen> {
               onTap: () => Navigator.of(context).pushNamed(AppRoutes.gasTypes),
             ),
           ),
+          const SizedBox(height: AppConstants.spacingSm),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            color: isDark
+                ? AppColors.danger.withValues(alpha: 0.14)
+                : const Color(0xFFFEECEC),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+              side: BorderSide(color: AppColors.danger.withValues(alpha: 0.3)),
+            ),
+            child: ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.danger,
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.white,
+                ),
+              ),
+              title: const Text(
+                'Causes of Gas Leaks',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Spot common leak risks, signs, and prevention tips',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.leakCauses),
+            ),
+          ),
           const SizedBox(height: AppConstants.spacingMd),
           TextField(
             controller: _searchController,
