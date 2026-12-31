@@ -75,6 +75,21 @@ class SafetyScreen extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(
+                  Icons.checklist_rounded,
+                  color: AppColors.teal,
+                ),
+                title: const Text(
+                  'Household Safety Checklist',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('Room-by-room audit with readiness score'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.safetyChecklist),
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(
                   Icons.accessibility_new_outlined,
                   color: AppColors.navy,
                 ),

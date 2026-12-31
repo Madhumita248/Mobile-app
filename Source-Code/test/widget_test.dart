@@ -11,6 +11,7 @@ import 'package:gasguard/models/gas_type_info.dart';
 import 'package:gasguard/models/learning_module.dart';
 import 'package:gasguard/models/prevention_tip.dart';
 import 'package:gasguard/models/quick_reference.dart';
+import 'package:gasguard/models/safety_checklist_item.dart';
 import 'package:gasguard/models/safety_topic.dart';
 import 'package:gasguard/models/user_preferences.dart';
 import 'package:gasguard/models/user_profile.dart';
@@ -259,7 +260,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Commercial • LPG • Moderate'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).last;
+    final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
       find.text('Heavy'),
       250,
@@ -310,7 +311,7 @@ void main() {
     expect(find.text('Preferences'), findsOneWidget);
     expect(find.text('My Profile'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).first;
+    final scrollable = find.byType(Scrollable).last;
     final essentialChip = find.widgetWithText(ChoiceChip, 'Essential');
     await tester.scrollUntilVisible(
       essentialChip,
@@ -1134,6 +1135,80 @@ void main() {
     await tester.tap(find.text('EXIT'));
     await tester.pumpAndSettle();
     expect(find.text('SIMPLE EMERGENCY MODE'), findsNothing);
+  });
+
+  testWidgets('Household Safety Checklist checks items, filters rooms, adds custom item, and saves audit', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+
+    expect(find.text('Household Safety Checklist'), findsOneWidget);
+    await tester.tap(find.text('Household Safety Checklist'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Household Safety Audit'), findsOneWidget);
+    expect(find.text('0 of 12 checked'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    final firstItem = find.text('All burners show a steady blue flame');
+    await tester.scrollUntilVisible(firstItem, 200, scrollable: scrollable);
+    await tester.ensureVisible(firstItem);
+    await tester.pumpAndSettle();
+    await tester.tap(firstItem);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('1 of 12 checked'),
+      -200,
+      scrollable: scrollable,
+    );
+    expect(find.text('1 of 12 checked'), findsOneWidget);
+
+    final kitchenChip = find.widgetWithText(ChoiceChip, 'Kitchen');
+    await tester.ensureVisible(kitchenChip);
+    await tester.pumpAndSettle();
+    await tester.tap(kitchenChip);
+    await tester.pumpAndSettle();
+    expect(find.text('3 items'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Add checklist item'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Check Item'),
+      'Check gas detector battery',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('4 items'), findsOneWidget);
+
+    final saveAudit = find.widgetWithText(
+      FilledButton,
+      'Save Audit Progress (8%)',
+    );
+    await tester.scrollUntilVisible(saveAudit, 250, scrollable: scrollable);
+    await tester.ensureVisible(saveAudit);
+    await tester.pumpAndSettle();
+    final saveAuditButton = tester.widget<FilledButton>(saveAudit);
+    saveAuditButton.onPressed?.call();
+    await tester.pump();
+    expect(find.text('Household safety audit saved.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Reset checklist'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('0 of 13 checked'),
+      -300,
+      scrollable: scrollable,
+    );
+    expect(find.text('0 of 13 checked'), findsOneWidget);
+  });
+
+  test('Household safety checklist covers all four rooms evenly', () {
+    expect(kDefaultHouseholdChecklist.length, 12);
+    for (final room in ChecklistRoom.values) {
+      expect(
+        kDefaultHouseholdChecklist.where((item) => item.room == room).length,
+        3,
+      );
+    }
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {

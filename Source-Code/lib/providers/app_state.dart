@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/emergency_contact.dart';
 import '../models/learning_module.dart';
+import '../models/safety_checklist_item.dart';
 import '../models/user_preferences.dart';
 import '../models/user_profile.dart';
 
@@ -23,6 +24,9 @@ class AppState extends ChangeNotifier {
   final Set<String> _checkedPreventionTipIds = <String>{};
   final Set<String> _completedLessonIds = <String>{};
   final List<EmergencyContact> _customEmergencyContacts = <EmergencyContact>[];
+  final List<SafetyChecklistItem> _customChecklistItems = <SafetyChecklistItem>[];
+  final Set<String> _checkedHouseholdItemIds = <String>{};
+  DateTime? _lastChecklistCompletedAt;
 
   int get selectedTabIndex => _selectedTabIndex;
   ThemeMode get themeMode => _themeMode;
@@ -35,6 +39,14 @@ class AppState extends ChangeNotifier {
   Set<String> get completedLessonIds => Set.unmodifiable(_completedLessonIds);
   List<EmergencyContact> get customEmergencyContacts =>
       List.unmodifiable(_customEmergencyContacts);
+  List<SafetyChecklistItem> get householdChecklistItems =>
+      List.unmodifiable([...kDefaultHouseholdChecklist, ..._customChecklistItems]);
+  Set<String> get checkedHouseholdItemIds =>
+      Set.unmodifiable(_checkedHouseholdItemIds);
+  DateTime? get lastChecklistCompletedAt => _lastChecklistCompletedAt;
+
+  bool isHouseholdItemChecked(String id) =>
+      _checkedHouseholdItemIds.contains(id);
 
   bool isTopicCompleted(String topicId) => _completedTopicIds.contains(topicId);
   bool isPreventionTipChecked(String tipId) =>
@@ -124,5 +136,37 @@ class AppState extends ChangeNotifier {
     if (_customEmergencyContacts.length != before) {
       notifyListeners();
     }
+  }
+
+  void toggleHouseholdItem(String id) {
+    if (!_checkedHouseholdItemIds.add(id)) {
+      _checkedHouseholdItemIds.remove(id);
+    }
+    notifyListeners();
+  }
+
+  void addCustomChecklistItem(SafetyChecklistItem item) {
+    _customChecklistItems.add(item);
+    notifyListeners();
+  }
+
+  void removeCustomChecklistItem(String id) {
+    final before = _customChecklistItems.length;
+    _customChecklistItems.removeWhere((item) => item.id == id);
+    _checkedHouseholdItemIds.remove(id);
+    if (_customChecklistItems.length != before) {
+      notifyListeners();
+    }
+  }
+
+  void markHouseholdChecklistComplete() {
+    _lastChecklistCompletedAt = DateTime.now();
+    notifyListeners();
+  }
+
+  void resetHouseholdChecklist() {
+    if (_checkedHouseholdItemIds.isEmpty) return;
+    _checkedHouseholdItemIds.clear();
+    notifyListeners();
   }
 }
