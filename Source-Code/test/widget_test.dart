@@ -294,17 +294,22 @@ void main() {
     expect(find.text('My Profile'), findsOneWidget);
 
     final scrollable = find.byType(Scrollable).first;
+    final essentialChip = find.widgetWithText(ChoiceChip, 'Essential');
     await tester.scrollUntilVisible(
-      find.text('Safety Topics'),
-      250,
+      essentialChip,
+      200,
       scrollable: scrollable,
     );
-    final essentialChip = find.widgetWithText(ChoiceChip, 'Essential');
     await tester.ensureVisible(essentialChip);
     await tester.pumpAndSettle();
     await tester.tap(essentialChip);
     await tester.pumpAndSettle();
-    expect(find.text('2 guides'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Safety Topics'),
+      -150,
+      scrollable: scrollable,
+    );
+    expect(find.text('3 guides'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Detecting Gas Leaks'));
     await tester.pumpAndSettle();
@@ -317,14 +322,87 @@ void main() {
     expect(find.text('Got It'), findsNothing);
   });
 
-  test('Safety topics catalog has complete actionable steps', () {
-    expect(kSafetyTopics, isNotEmpty);
+  testWidgets('Learn library searches, filters, opens detail, and tracks progress', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Learn'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Safety Learning Hub'), findsOneWidget);
+    expect(find.text('0 of 8 completed'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'carbon');
+    await tester.pumpAndSettle();
+    expect(find.text('1 topic'), findsOneWidget);
+    expect(find.text('Carbon Monoxide Risks'), findsOneWidget);
+
+    await tester.tap(find.text('Carbon Monoxide Risks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Key Takeaway'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text("Do's"),
+      250,
+      scrollable: scrollable,
+    );
+    expect(find.text("Do's"), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text("Don'ts"),
+      250,
+      scrollable: scrollable,
+    );
+    expect(find.text("Don'ts"), findsOneWidget);
+
+    final markComplete = find.widgetWithText(FilledButton, 'Mark as Completed');
+    await tester.scrollUntilVisible(markComplete, 300, scrollable: scrollable);
+    await tester.ensureVisible(markComplete);
+    await tester.pumpAndSettle();
+    await tester.tap(markComplete);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Completed — Mark Unread'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 8 completed'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzznomatch');
+    await tester.pumpAndSettle();
+    expect(find.text('No Matching Topics'), findsOneWidget);
+
+    final clearFiltersButton = find.widgetWithText(OutlinedButton, 'Clear Filters');
+    await tester.scrollUntilVisible(
+      clearFiltersButton,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(clearFiltersButton);
+    await tester.pumpAndSettle();
+    await tester.tap(clearFiltersButton);
+    await tester.pumpAndSettle();
+    expect(find.text('8 topics'), findsOneWidget);
+  });
+
+  test('Safety topics catalog has complete actionable steps and metadata', () {
+    expect(kSafetyTopics.length, 8);
     for (final topic in kSafetyTopics) {
       expect(topic.id, isNotEmpty);
       expect(topic.title, isNotEmpty);
       expect(topic.readTimeMinutes, greaterThan(0));
       expect(topic.steps, isNotEmpty);
+      expect(topic.keyTakeaway, isNotEmpty);
+      expect(topic.dos, isNotEmpty);
+      expect(topic.donts, isNotEmpty);
     }
+    expect(kSafetyTopics.first.matchesQuery('leak'), isTrue);
+    expect(kSafetyTopics.first.matchesQuery('zzznomatch'), isFalse);
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {

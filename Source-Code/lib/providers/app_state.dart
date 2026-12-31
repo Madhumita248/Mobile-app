@@ -16,11 +16,15 @@ class AppState extends ChangeNotifier {
     emergencyContact: '',
   );
   UserPreferences _userPreferences = const UserPreferences();
+  final Set<String> _completedTopicIds = <String>{};
 
   int get selectedTabIndex => _selectedTabIndex;
   ThemeMode get themeMode => _themeMode;
   UserProfile get userProfile => _userProfile;
   UserPreferences get userPreferences => _userPreferences;
+  Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
+
+  bool isTopicCompleted(String topicId) => _completedTopicIds.contains(topicId);
 
   void setSelectedTabIndex(int index) {
     if (_selectedTabIndex == index) return;
@@ -41,6 +45,13 @@ class AppState extends ChangeNotifier {
 
   void updateUserPreferences(UserPreferences preferences) {
     _userPreferences = preferences;
+    notifyListeners();
+  }
+
+  void toggleTopicCompleted(String topicId) {
+    if (!_completedTopicIds.add(topicId)) {
+      _completedTopicIds.remove(topicId);
+    }
     notifyListeners();
   }
 }

@@ -36,7 +36,7 @@ class MainShell extends StatelessWidget {
             onNavigateTab: appState.setSelectedTabIndex,
             appState: appState,
           ),
-          const LearnScreen(),
+          LearnScreen(appState: appState),
           const QuizScreen(),
           ProfileScreen(appState: appState, embedded: true),
         ];
