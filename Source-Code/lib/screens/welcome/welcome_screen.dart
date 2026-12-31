@@ -76,7 +76,7 @@ class WelcomeScreen extends StatelessWidget {
                       height: 54,
                       child: FilledButton(
                         onPressed: () => Navigator.of(context)
-                            .pushReplacementNamed(AppRoutes.home),
+                            .pushNamed(AppRoutes.register),
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

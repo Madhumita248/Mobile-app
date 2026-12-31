@@ -2,16 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/routes/app_routes.dart';
+import 'package:gasguard/screens/auth/registration_screen.dart';
 import 'package:gasguard/screens/main_shell.dart';
 import 'package:gasguard/screens/splash/splash_screen.dart';
 import 'package:gasguard/screens/welcome/welcome_screen.dart';
 import 'package:gasguard/theme/app_colors.dart';
 import 'package:gasguard/theme/app_theme.dart';
+import 'package:gasguard/utils/validators.dart';
 import 'package:gasguard/widgets/gasguard_logo.dart';
 import 'package:gasguard/widgets/safety_illustration.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Splash navigates to welcome screen and Get Started opens main shell', (tester) async {
+  testWidgets('Splash navigates to welcome screen and Get Started opens registration', (tester) async {
     await tester.pumpWidget(const GasGuardApp());
 
     expect(find.byType(SplashScreen), findsOneWidget);
@@ -31,7 +34,54 @@ void main() {
     await tester.ensureVisible(find.text('Get Started'));
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
+    expect(find.byType(RegistrationScreen), findsOneWidget);
+  });
+
+  testWidgets('Registration validates fields and submits to main shell', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.register));
+
+    expect(find.text('Full Name'), findsOneWidget);
+    expect(find.text('Email Address'), findsOneWidget);
+    expect(find.text('Mobile Number'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+
+    final submitButton = find.widgetWithText(FilledButton, 'Create Account');
+    await tester.ensureVisible(submitButton);
+    await tester.pumpAndSettle();
+    await tester.tap(submitButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Please enter your full name.'), findsOneWidget);
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your mobile number.'), findsOneWidget);
+    expect(find.text('Please create a password.'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Full Name'), 'Madhumita');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email Address'), 'madhu@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Mobile Number'), '9876543210');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'SafeGas123');
+
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    expect(find.byTooltip('Hide password'), findsOneWidget);
+
+    await tester.ensureVisible(submitButton);
+    await tester.pumpAndSettle();
+    await tester.tap(submitButton);
+    await tester.pumpAndSettle();
     expect(find.byType(MainShell), findsOneWidget);
+  });
+
+  test('Validators reject invalid registration values', () {
+    expect(Validators.name('A'), isNotNull);
+    expect(Validators.name('Madhumita'), isNull);
+    expect(Validators.email('not-an-email'), isNotNull);
+    expect(Validators.email('madhu@example.com'), isNull);
+    expect(Validators.mobile('12345'), isNotNull);
+    expect(Validators.mobile('+91 98765 43210'), isNull);
+    expect(Validators.password('short'), isNotNull);
+    expect(Validators.password('abcdefgh'), isNotNull);
+    expect(Validators.password('SafeGas123'), isNull);
   });
 
   testWidgets('GasGuard shell renders tabs and navigates between screens', (tester) async {
