@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
+import 'package:gasguard/models/gas_myth.dart';
 import 'package:gasguard/models/gas_type_info.dart';
 import 'package:gasguard/models/prevention_tip.dart';
 import 'package:gasguard/models/safety_topic.dart';
@@ -655,6 +656,75 @@ void main() {
         kPreventionTips.where((t) => t.category == category).length,
         3,
       );
+    }
+  });
+
+  testWidgets('Myth vs Reality reveals facts, scores guesses, and resets', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Learn'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final mythTile = find.text('Myth vs Reality');
+    await tester.scrollUntilVisible(
+      mythTile,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(mythTile);
+    await tester.pumpAndSettle();
+    await tester.tap(mythTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bust Gas Myths'), findsOneWidget);
+    expect(find.text('0 of 8 revealed'), findsOneWidget);
+
+    final mythButton = find.widgetWithText(OutlinedButton, 'Myth').first;
+    await tester.ensureVisible(mythButton);
+    await tester.pumpAndSettle();
+    await tester.tap(mythButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Correct! This is a MYTH.'), findsOneWidget);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('1 of 8 revealed'),
+      -200,
+      scrollable: scrollable,
+    );
+    expect(find.text('1 of 8 revealed'), findsOneWidget);
+    expect(find.text('1 correct'), findsOneWidget);
+
+    final emergencyChip = find.widgetWithText(ChoiceChip, 'Emergency');
+    await tester.scrollUntilVisible(emergencyChip, 200, scrollable: scrollable);
+    await tester.ensureVisible(emergencyChip);
+    await tester.pumpAndSettle();
+    await tester.tap(emergencyChip);
+    await tester.pumpAndSettle();
+    expect(find.text('2 cards'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Reset cards'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('0 of 8 revealed'),
+      -200,
+      scrollable: scrollable,
+    );
+    expect(find.text('0 of 8 revealed'), findsOneWidget);
+  });
+
+  test('Gas myths catalog balances myths and realities across categories', () {
+    expect(kGasMyths.length, 8);
+    expect(kGasMyths.where((m) => m.isMyth).length, 4);
+    expect(kGasMyths.where((m) => !m.isMyth).length, 4);
+    for (final myth in kGasMyths) {
+      expect(myth.statement, isNotEmpty);
+      expect(myth.reality, isNotEmpty);
     }
   });
 
