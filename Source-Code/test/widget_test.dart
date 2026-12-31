@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/models/audience_safety_guide.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_myth.dart';
 import 'package:gasguard/models/gas_type_info.dart';
@@ -809,6 +810,77 @@ void main() {
         expect(lesson.options.length, greaterThanOrEqualTo(2));
         expect(lesson.correctIndex, inInclusiveRange(0, lesson.options.length - 1));
       }
+    }
+  });
+
+  testWidgets('Special Awareness switches audiences, toggles large text, and checks readiness', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Learn'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final specialTile = find.text('Special Awareness');
+    await tester.scrollUntilVisible(
+      specialTile,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(specialTile);
+    await tester.pumpAndSettle();
+    await tester.tap(specialTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gas Safety for Kids'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Large text size'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Standard text size'), findsOneWidget);
+
+    final elderlyChip = find.widgetWithText(ChoiceChip, 'Elderly');
+    await tester.ensureVisible(elderlyChip);
+    await tester.pumpAndSettle();
+    await tester.tap(elderlyChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Safe & Simple Kitchen Guide'), findsOneWidget);
+
+    final workplaceChip = find.widgetWithText(ChoiceChip, 'Workplaces');
+    await tester.ensureVisible(workplaceChip);
+    await tester.pumpAndSettle();
+    await tester.tap(workplaceChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Workplace & Commercial Safety'), findsOneWidget);
+
+    final readinessItem = find.text('Main shut-off valve is clearly labeled and unobstructed.');
+    await tester.scrollUntilVisible(
+      readinessItem,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(readinessItem);
+    await tester.pumpAndSettle();
+    await tester.tap(readinessItem);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<CheckboxListTile>(find.byType(CheckboxListTile).first).value,
+      isTrue,
+    );
+  });
+
+  test('Special awareness guides cover children, elderly, and workplaces', () {
+    expect(kAudienceSafetyGuides.length, 3);
+    final groups = kAudienceSafetyGuides.map((g) => g.group).toSet();
+    expect(groups, containsAll(AudienceGroup.values));
+    for (final guide in kAudienceSafetyGuides) {
+      expect(guide.heroTitle, isNotEmpty);
+      expect(guide.goldenRule, isNotEmpty);
+      expect(guide.quickSteps, isNotEmpty);
+      expect(guide.rules, isNotEmpty);
+      expect(guide.readinessItems, isNotEmpty);
     }
   });
 

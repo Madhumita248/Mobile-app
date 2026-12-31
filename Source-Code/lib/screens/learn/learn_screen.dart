@@ -354,6 +354,38 @@ class _LearnScreenState extends State<LearnScreen> {
                   Navigator.of(context).pushNamed(AppRoutes.learningModules),
             ),
           ),
+          const SizedBox(height: AppConstants.spacingSm),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            color: isDark
+                ? AppColors.navyLight.withValues(alpha: 0.7)
+                : const Color(0xFFEAF0F6),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+              side: BorderSide(
+                color: isDark ? AppColors.borderDark : AppColors.borderLight,
+              ),
+            ),
+            child: ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.navy,
+                child: Icon(
+                  Icons.groups_outlined,
+                  color: AppColors.white,
+                ),
+              ),
+              title: const Text(
+                'Special Awareness',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Simplified guides for children, elderly, and workplaces',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.specialAwareness),
+            ),
+          ),
           const SizedBox(height: AppConstants.spacingMd),
           TextField(
             controller: _searchController,
