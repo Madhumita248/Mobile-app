@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/models/gas_type_info.dart';
 import 'package:gasguard/models/safety_topic.dart';
 import 'package:gasguard/models/user_preferences.dart';
 import 'package:gasguard/models/user_profile.dart';
@@ -341,7 +342,12 @@ void main() {
     expect(find.text('1 topic'), findsOneWidget);
     expect(find.text('Carbon Monoxide Risks'), findsOneWidget);
 
-    await tester.tap(find.text('Carbon Monoxide Risks'));
+    final learnScroll = find.byType(Scrollable).first;
+    final coCard = find.text('Carbon Monoxide Risks');
+    await tester.scrollUntilVisible(coCard, 200, scrollable: learnScroll);
+    await tester.ensureVisible(coCard);
+    await tester.pumpAndSettle();
+    await tester.tap(coCard);
     await tester.pumpAndSettle();
     expect(find.text('Key Takeaway'), findsOneWidget);
 
@@ -403,6 +409,63 @@ void main() {
     }
     expect(kSafetyTopics.first.matchesQuery('leak'), isTrue);
     expect(kSafetyTopics.first.matchesQuery('zzznomatch'), isFalse);
+  });
+
+  testWidgets('Gas Types guide opens from Learn and expands PNG profile', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Learn'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Gas Types Guide'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Know Your Gas'), findsOneWidget);
+    expect(find.text('Quick Comparison'), findsOneWidget);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.textContaining('Propane'),
+      250,
+      scrollable: scrollable,
+    );
+    expect(find.textContaining('Propane'), findsOneWidget);
+
+    final pngHeader = find.text('PNG — Piped Natural Gas');
+    await tester.scrollUntilVisible(pngHeader, 250, scrollable: scrollable);
+    await tester.ensureVisible(pngHeader);
+    await tester.pumpAndSettle();
+    await tester.tap(pngHeader);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Primarily Methane (CH4)'), findsOneWidget);
+  });
+
+  test('Gas types catalog covers LPG, PNG, CNG, Biogas, and CO', () {
+    final codes = kGasTypeGuides.map((g) => g.code).toSet();
+    expect(codes, containsAll(['LPG', 'PNG', 'CNG', 'Biogas', 'CO']));
+    for (final gas in kGasTypeGuides) {
+      expect(gas.composition, isNotEmpty);
+      expect(gas.odor, isNotEmpty);
+      expect(gas.safetyNotes, isNotEmpty);
+      expect(gas.emergencyAction, isNotEmpty);
+    }
+    expect(
+      kGasTypeGuides.firstWhere((g) => g.code == 'LPG').density,
+      GasDensity.heavierThanAir,
+    );
+    expect(
+      kGasTypeGuides.firstWhere((g) => g.code == 'PNG').density,
+      GasDensity.lighterThanAir,
+    );
+    expect(
+      kGasTypeGuides.firstWhere((g) => g.code == 'CO').isHazardOnly,
+      isTrue,
+    );
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {

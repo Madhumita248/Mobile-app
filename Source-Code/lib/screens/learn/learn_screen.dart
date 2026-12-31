@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import '../../models/safety_topic.dart';
 import '../../providers/app_state.dart';
+import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/empty_state_card.dart';
 import '../../widgets/section_header.dart';
@@ -170,6 +171,35 @@ class _LearnScreenState extends State<LearnScreen> {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: AppConstants.spacingMd),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            color: isDark
+                ? AppColors.orange.withValues(alpha: 0.14)
+                : AppColors.orangeSoft,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+              side: BorderSide(color: AppColors.orange.withValues(alpha: 0.35)),
+            ),
+            child: ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.orange,
+                child: Icon(
+                  Icons.local_fire_department_outlined,
+                  color: AppColors.white,
+                ),
+              ),
+              title: const Text(
+                'Gas Types Guide',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Compare LPG, PNG, CNG, Biogas, and Carbon Monoxide',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).pushNamed(AppRoutes.gasTypes),
             ),
           ),
           const SizedBox(height: AppConstants.spacingMd),
