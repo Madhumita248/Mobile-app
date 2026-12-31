@@ -74,6 +74,18 @@ class SafetyScreen extends StatelessWidget {
           child: Column(
             children: [
               ListTile(
+                leading: const Icon(Icons.bolt_outlined, color: AppColors.orange),
+                title: const Text(
+                  'Quick Reference Card',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('One-page emergency pocket sheet & numbers'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.quickReference),
+              ),
+              const Divider(),
+              ListTile(
                 leading: const Icon(Icons.rule_outlined, color: AppColors.danger),
                 title: const Text(
                   "Emergency Do's & Don'ts",

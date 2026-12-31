@@ -9,6 +9,7 @@ import 'package:gasguard/models/gas_myth.dart';
 import 'package:gasguard/models/gas_type_info.dart';
 import 'package:gasguard/models/learning_module.dart';
 import 'package:gasguard/models/prevention_tip.dart';
+import 'package:gasguard/models/quick_reference.dart';
 import 'package:gasguard/models/safety_topic.dart';
 import 'package:gasguard/models/user_preferences.dart';
 import 'package:gasguard/models/user_profile.dart';
@@ -983,6 +984,41 @@ void main() {
       expect(rule.title, isNotEmpty);
       expect(rule.reason, isNotEmpty);
     }
+  });
+
+  testWidgets('Quick Reference opens from Safety Center and shows pocket card facts', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+
+    expect(find.text('Quick Reference Card'), findsOneWidget);
+    await tester.tap(find.text('Quick Reference Card'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EMERGENCY POCKET CARD'), findsOneWidget);
+    expect(find.text('1906'), findsOneWidget);
+    expect(find.text('112'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Flame Color Guide'),
+      250,
+      scrollable: scrollable,
+    );
+    expect(find.text('Flame Color Guide'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Key Facts at a Glance'),
+      250,
+      scrollable: scrollable,
+    );
+    expect(find.text('Key Facts at a Glance'), findsOneWidget);
+  });
+
+  test('Quick reference catalog has complete flame entries and shareable text', () {
+    expect(kFlameGuide.length, 3);
+    expect(kFlameGuide.where((e) => e.isSafe).length, 1);
+    expect(kQuickSafetyFacts.length, 4);
+    expect(kPocketReferenceText, contains('1906'));
+    expect(kPocketReferenceText, contains('SHUT'));
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {

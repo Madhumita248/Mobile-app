@@ -12,6 +12,7 @@ import '../screens/learn/leak_causes_screen.dart';
 import '../screens/learn/learning_modules_screen.dart';
 import '../screens/learn/myth_vs_reality_screen.dart';
 import '../screens/learn/prevention_guide_screen.dart';
+import '../screens/learn/quick_reference_screen.dart';
 import '../screens/learn/special_awareness_screen.dart';
 import '../screens/learn/warning_signs_screen.dart';
 import '../screens/main_shell.dart';
@@ -41,6 +42,7 @@ abstract final class AppRoutes {
   static const String specialAwareness = '/special-awareness';
   static const String emergencyGuide = '/emergency-guide';
   static const String emergencyDosDonts = '/emergency-dos-donts';
+  static const String quickReference = '/quick-reference';
   static const String cylinders = '/cylinders';
   static const String alerts = '/alerts';
   static const String safety = '/safety';
@@ -65,6 +67,7 @@ abstract final class AppRoutes {
       specialAwareness: (_) => const SpecialAwarenessScreen(),
       emergencyGuide: (_) => EmergencyGuideScreen(appState: appState),
       emergencyDosDonts: (_) => const EmergencyDosDontsScreen(),
+      quickReference: (_) => QuickReferenceScreen(appState: appState),
       cylinders: (_) => const _StandalonePage(
             title: 'Cylinders',
             child: CylindersScreen(),
