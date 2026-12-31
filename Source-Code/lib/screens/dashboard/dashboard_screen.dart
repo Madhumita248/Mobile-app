@@ -179,21 +179,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
         color: AppColors.teal,
         title: 'Cylinders',
         subtitle: 'Track levels',
-        onTap: () => widget.onNavigateTab(1),
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.cylinders),
       ),
       _QuickAccessItem(
         icon: Icons.notifications_active_outlined,
         color: AppColors.orange,
         title: 'Alerts',
         subtitle: 'Safety notices',
-        onTap: () => widget.onNavigateTab(2),
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.alerts),
       ),
       _QuickAccessItem(
         icon: Icons.health_and_safety_outlined,
         color: AppColors.navy,
         title: 'Safety Center',
         subtitle: 'Guides & help',
-        onTap: () => widget.onNavigateTab(3),
+        onTap: () => Navigator.of(context).pushNamed(AppRoutes.safety),
       ),
       _QuickAccessItem(
         icon: Icons.history_outlined,
@@ -214,7 +214,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         color: AppColors.navy,
         title: 'My Profile',
         subtitle: 'Account info',
-        onTap: () => Navigator.of(context).pushNamed(AppRoutes.profile),
+        onTap: () => widget.onNavigateTab(3),
       ),
     ];
 

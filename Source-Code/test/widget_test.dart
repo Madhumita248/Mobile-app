@@ -136,28 +136,32 @@ void main() {
     expect(Validators.loginPassword('secret'), isNull);
   });
 
-  testWidgets('GasGuard shell renders tabs and navigates between screens', (tester) async {
+  testWidgets('GasGuard shell renders Home, Learn, Quiz, and Profile tabs', (tester) async {
     await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
     expect(find.byType(GasGuardLogoWordmark), findsOneWidget);
     expect(find.byType(GasGuardLogo), findsOneWidget);
     final navBar = find.byType(NavigationBar);
-    expect(find.descendant(of: navBar, matching: find.text('Dashboard')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Cylinders')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Alerts')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Safety')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Home')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Learn')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Quiz')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Profile')), findsOneWidget);
 
-    await tester.tap(find.descendant(of: navBar, matching: find.text('Cylinders')));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Learn')));
     await tester.pumpAndSettle();
-    expect(find.text('No Cylinders Added'), findsOneWidget);
+    expect(find.text('Safety Learning Hub'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: navBar, matching: find.text('Alerts')));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Quiz')));
     await tester.pumpAndSettle();
-    expect(find.text('No Active Alerts'), findsOneWidget);
+    expect(find.text('Gas Safety Quizzes'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: navBar, matching: find.text('Safety')));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await tester.pumpAndSettle();
-    expect(find.text('Safety Center'), findsOneWidget);
+    expect(find.text('Personal Information'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Home')));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick Access'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
@@ -176,14 +180,20 @@ void main() {
   testWidgets('Profile screen displays and updates user information', (tester) async {
     await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
-    await tester.tap(find.byTooltip('Profile'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Profile'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Personal Information'), findsOneWidget);
     expect(find.text('GasGuard Member'), findsWidgets);
 
-    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Edit Profile'));
+    final editButton = find.widgetWithText(FilledButton, 'Edit Profile');
+    await tester.ensureVisible(editButton);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Edit Profile'));
+    await tester.tap(editButton);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Full Name'), 'Madhumita R');

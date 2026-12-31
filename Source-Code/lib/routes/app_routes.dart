@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/app_state.dart';
+import '../screens/alerts/alerts_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/registration_screen.dart';
+import '../screens/cylinders/cylinders_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/preferences/preferences_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/safety/safety_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/usage/usage_history_screen.dart';
@@ -20,6 +23,9 @@ abstract final class AppRoutes {
   static const String home = '/';
   static const String profile = '/profile';
   static const String preferences = '/preferences';
+  static const String cylinders = '/cylinders';
+  static const String alerts = '/alerts';
+  static const String safety = '/safety';
   static const String usageHistory = '/usage-history';
   static const String settings = '/settings';
 
@@ -32,8 +38,38 @@ abstract final class AppRoutes {
       home: (_) => MainShell(appState: appState),
       profile: (_) => ProfileScreen(appState: appState),
       preferences: (_) => PreferencesScreen(appState: appState),
+      cylinders: (_) => const _StandalonePage(
+            title: 'Cylinders',
+            child: CylindersScreen(),
+          ),
+      alerts: (_) => const _StandalonePage(
+            title: 'Alerts',
+            child: AlertsScreen(),
+          ),
+      safety: (_) => const _StandalonePage(
+            title: 'Safety Center',
+            child: SafetyScreen(),
+          ),
       usageHistory: (_) => const UsageHistoryScreen(),
       settings: (_) => SettingsScreen(appState: appState),
     };
+  }
+}
+
+class _StandalonePage extends StatelessWidget {
+  const _StandalonePage({
+    required this.title,
+    required this.child,
+  });
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: SafeArea(child: child),
+    );
   }
 }

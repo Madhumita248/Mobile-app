@@ -4,12 +4,12 @@ import '../core/constants/app_constants.dart';
 import '../providers/app_state.dart';
 import '../routes/app_routes.dart';
 import '../widgets/gasguard_logo.dart';
-import 'alerts/alerts_screen.dart';
-import 'cylinders/cylinders_screen.dart';
 import 'dashboard/dashboard_screen.dart';
-import 'safety/safety_screen.dart';
+import 'learn/learn_screen.dart';
+import 'profile/profile_screen.dart';
+import 'quiz/quiz_screen.dart';
 
-/// Persistent navigation shell hosting GasGuard's primary destinations.
+/// Persistent navigation shell hosting Home, Learn, Quiz, and Profile tabs.
 class MainShell extends StatelessWidget {
   const MainShell({
     super.key,
@@ -20,9 +20,9 @@ class MainShell extends StatelessWidget {
 
   static const List<String> _titles = [
     AppConstants.appName,
-    'Cylinders',
-    'Alerts',
-    'Safety',
+    'Learn',
+    'Quiz',
+    'Profile',
   ];
 
   @override
@@ -30,15 +30,15 @@ class MainShell extends StatelessWidget {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
-        final selectedIndex = appState.selectedTabIndex;
+        final selectedIndex = appState.selectedTabIndex.clamp(0, 3);
         final pages = <Widget>[
           DashboardScreen(
             onNavigateTab: appState.setSelectedTabIndex,
             appState: appState,
           ),
-          const CylindersScreen(),
-          const AlertsScreen(),
-          const SafetyScreen(),
+          const LearnScreen(),
+          const QuizScreen(),
+          ProfileScreen(appState: appState, embedded: true),
         ];
 
         return Scaffold(
@@ -50,17 +50,14 @@ class MainShell extends StatelessWidget {
               IconButton(
                 tooltip: 'Usage History',
                 icon: const Icon(Icons.history_outlined),
-                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.usageHistory),
-              ),
-              IconButton(
-                tooltip: 'Profile',
-                icon: const Icon(Icons.person_outline),
-                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.profile),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.usageHistory),
               ),
               IconButton(
                 tooltip: 'Settings',
                 icon: const Icon(Icons.settings_outlined),
-                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.settings),
               ),
             ],
           ),
@@ -75,24 +72,24 @@ class MainShell extends StatelessWidget {
             onDestinationSelected: appState.setSelectedTabIndex,
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard),
-                label: 'Dashboard',
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
               ),
               NavigationDestination(
-                icon: Icon(Icons.propane_tank_outlined),
-                selectedIcon: Icon(Icons.propane_tank),
-                label: 'Cylinders',
+                icon: Icon(Icons.menu_book_outlined),
+                selectedIcon: Icon(Icons.menu_book),
+                label: 'Learn',
               ),
               NavigationDestination(
-                icon: Icon(Icons.notifications_outlined),
-                selectedIcon: Icon(Icons.notifications),
-                label: 'Alerts',
+                icon: Icon(Icons.quiz_outlined),
+                selectedIcon: Icon(Icons.quiz),
+                label: 'Quiz',
               ),
               NavigationDestination(
-                icon: Icon(Icons.health_and_safety_outlined),
-                selectedIcon: Icon(Icons.health_and_safety),
-                label: 'Safety',
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Profile',
               ),
             ],
           ),

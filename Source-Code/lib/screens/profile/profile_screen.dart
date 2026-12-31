@@ -12,9 +12,13 @@ class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
     required this.appState,
+    this.embedded = false,
   });
 
   final AppState appState;
+
+  /// When true, omits the outer [Scaffold] and [AppBar] for use inside [MainShell].
+  final bool embedded;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -101,90 +105,81 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-        actions: [
-          IconButton(
-            tooltip: _isEditing ? 'Cancel editing' : 'Edit profile',
-            icon: Icon(_isEditing ? Icons.close : Icons.edit_outlined),
-            onPressed: _toggleEdit,
-          ),
-        ],
-      ),
-      body: ListenableBuilder(
-        listenable: widget.appState,
-        builder: (context, _) {
-          final profile = widget.appState.userProfile;
-          final preferences = widget.appState.userPreferences;
+    final content = ListenableBuilder(
+      listenable: widget.appState,
+      builder: (context, _) {
+        final profile = widget.appState.userProfile;
+        final preferences = widget.appState.userPreferences;
 
-          return SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppConstants.spacingMd),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppConstants.spacingLg),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 32,
-                            backgroundColor: isDark ? AppColors.teal : AppColors.navy,
-                            child: Text(
-                              profile.initials,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.white,
+        return SafeArea(
+          top: !widget.embedded,
+          bottom: !widget.embedded,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppConstants.spacingMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppConstants.spacingLg),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 32,
+                          backgroundColor: isDark ? AppColors.teal : AppColors.navy,
+                          child: Text(
+                            profile.initials,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppConstants.spacingMd),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                profile.name.isEmpty ? 'GasGuard Member' : profile.name,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                            ),
+                              const SizedBox(height: 2),
+                              Text(
+                                profile.email.isEmpty ? 'No email set' : profile.email,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                              const SizedBox(height: AppConstants.spacingSm),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? AppColors.teal.withValues(alpha: 0.22)
+                                      : AppColors.tealSoft,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  'Household • ${profile.householdSize} ${profile.householdSize == 1 ? 'member' : 'members'}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark ? AppColors.tealLight : AppColors.navy,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: AppConstants.spacingMd),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  profile.name.isEmpty ? 'GasGuard Member' : profile.name,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  profile.email.isEmpty ? 'No email set' : profile.email,
-                                  style: theme.textTheme.bodyMedium,
-                                ),
-                                const SizedBox(height: AppConstants.spacingSm),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? AppColors.teal.withValues(alpha: 0.22)
-                                        : AppColors.tealSoft,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(
-                                    'Household • ${profile.householdSize} ${profile.householdSize == 1 ? 'member' : 'members'}',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark ? AppColors.tealLight : AppColors.navy,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
+                ),
                   const SizedBox(height: AppConstants.spacingLg),
                   const SectionHeader(title: 'Gas Usage Preferences'),
                   Card(
@@ -383,12 +378,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ),
-                ],
-              ),
+              ],
             ),
-          );
-        },
+          ),
+        );
+      },
+    );
+
+    if (widget.embedded) return content;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: [
+          IconButton(
+            tooltip: _isEditing ? 'Cancel editing' : 'Edit profile',
+            icon: Icon(_isEditing ? Icons.close : Icons.edit_outlined),
+            onPressed: _toggleEdit,
+          ),
+        ],
       ),
+      body: content,
     );
   }
 }
