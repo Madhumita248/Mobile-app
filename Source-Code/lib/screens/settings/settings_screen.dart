@@ -100,6 +100,47 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppConstants.spacingLg),
+              const SectionHeader(title: 'Accessibility'),
+              Card(
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      secondary: const Icon(Icons.accessibility_new_outlined),
+                      title: const Text(
+                        'Emergency Accessibility Mode',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: const Text(
+                        'High-contrast, large-text emergency layout',
+                      ),
+                      value: appState.accessibilityMode,
+                      activeThumbColor: AppColors.teal,
+                      onChanged: (enabled) {
+                        appState.setAccessibilityMode(enabled);
+                        if (enabled) {
+                          Navigator.of(context)
+                              .pushNamed(AppRoutes.accessibilityMode);
+                        }
+                      },
+                    ),
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(Icons.open_in_new_outlined),
+                      title: const Text(
+                        'Open Simple Emergency Interface',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () {
+                        appState.setAccessibilityMode(true);
+                        Navigator.of(context)
+                            .pushNamed(AppRoutes.accessibilityMode);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppConstants.spacingLg),
               const SectionHeader(title: 'About'),
               const Card(
                 child: ListTile(

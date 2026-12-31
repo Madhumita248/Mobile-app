@@ -178,6 +178,11 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Theme Mode'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byType(GasGuardLogo),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.byType(GasGuardLogo), findsOneWidget);
   });
 
@@ -1107,6 +1112,28 @@ void main() {
     );
     expect(kVerifiedEmergencyContacts.every((c) => c.isVerified), isTrue);
     expect(kVerifiedEmergencyContacts.first.matchesQuery('1906'), isTrue);
+  });
+
+  testWidgets('Accessibility Mode shows oversized steps and switches to emergency numbers', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+
+    expect(find.text('Accessibility Mode'), findsOneWidget);
+    await tester.tap(find.text('Accessibility Mode'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SIMPLE EMERGENCY MODE'), findsOneWidget);
+    expect(find.text('1. TURN OFF GAS'), findsOneWidget);
+    expect(find.text('2. OPEN WINDOWS'), findsOneWidget);
+
+    await tester.tap(find.text('CALL HELP'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1906'), findsOneWidget);
+    expect(find.text('112'), findsOneWidget);
+
+    await tester.tap(find.text('EXIT'));
+    await tester.pumpAndSettle();
+    expect(find.text('SIMPLE EMERGENCY MODE'), findsNothing);
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {

@@ -18,6 +18,7 @@ import '../screens/learn/warning_signs_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/preferences/preferences_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/safety/accessibility_emergency_screen.dart';
 import '../screens/safety/emergency_contacts_screen.dart';
 import '../screens/safety/safety_screen.dart';
 import '../screens/settings/settings_screen.dart';
@@ -45,6 +46,7 @@ abstract final class AppRoutes {
   static const String emergencyDosDonts = '/emergency-dos-donts';
   static const String quickReference = '/quick-reference';
   static const String emergencyContacts = '/emergency-contacts';
+  static const String accessibilityMode = '/accessibility-mode';
   static const String cylinders = '/cylinders';
   static const String alerts = '/alerts';
   static const String safety = '/safety';
@@ -71,6 +73,7 @@ abstract final class AppRoutes {
       emergencyDosDonts: (_) => const EmergencyDosDontsScreen(),
       quickReference: (_) => QuickReferenceScreen(appState: appState),
       emergencyContacts: (_) => EmergencyContactsScreen(appState: appState),
+      accessibilityMode: (_) => AccessibilityEmergencyScreen(appState: appState),
       cylinders: (_) => const _StandalonePage(
             title: 'Cylinders',
             child: CylindersScreen(),

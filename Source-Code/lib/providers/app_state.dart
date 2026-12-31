@@ -9,6 +9,7 @@ import '../models/user_profile.dart';
 class AppState extends ChangeNotifier {
   int _selectedTabIndex = 0;
   ThemeMode _themeMode = ThemeMode.system;
+  bool _accessibilityMode = false;
   UserProfile _userProfile = const UserProfile(
     name: 'GasGuard Member',
     email: 'member@gasguard.local',
@@ -25,6 +26,7 @@ class AppState extends ChangeNotifier {
 
   int get selectedTabIndex => _selectedTabIndex;
   ThemeMode get themeMode => _themeMode;
+  bool get accessibilityMode => _accessibilityMode;
   UserProfile get userProfile => _userProfile;
   UserPreferences get userPreferences => _userPreferences;
   Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
@@ -57,6 +59,12 @@ class AppState extends ChangeNotifier {
   void setThemeMode(ThemeMode mode) {
     if (_themeMode == mode) return;
     _themeMode = mode;
+    notifyListeners();
+  }
+
+  void setAccessibilityMode(bool enabled) {
+    if (_accessibilityMode == enabled) return;
+    _accessibilityMode = enabled;
     notifyListeners();
   }
 
