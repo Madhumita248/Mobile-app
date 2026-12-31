@@ -32,7 +32,10 @@ class MainShell extends StatelessWidget {
       builder: (context, _) {
         final selectedIndex = appState.selectedTabIndex;
         final pages = <Widget>[
-          DashboardScreen(onNavigateTab: appState.setSelectedTabIndex),
+          DashboardScreen(
+            onNavigateTab: appState.setSelectedTabIndex,
+            appState: appState,
+          ),
           const CylindersScreen(),
           const AlertsScreen(),
           const SafetyScreen(),

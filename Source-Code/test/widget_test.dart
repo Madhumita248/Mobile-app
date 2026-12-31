@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/models/safety_topic.dart';
 import 'package:gasguard/models/user_preferences.dart';
 import 'package:gasguard/models/user_profile.dart';
 import 'package:gasguard/routes/app_routes.dart';
@@ -140,20 +141,21 @@ void main() {
 
     expect(find.byType(GasGuardLogoWordmark), findsOneWidget);
     expect(find.byType(GasGuardLogo), findsOneWidget);
-    expect(find.text('Dashboard'), findsOneWidget);
-    expect(find.text('Cylinders'), findsOneWidget);
-    expect(find.text('Alerts'), findsOneWidget);
-    expect(find.text('Safety'), findsOneWidget);
+    final navBar = find.byType(NavigationBar);
+    expect(find.descendant(of: navBar, matching: find.text('Dashboard')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Cylinders')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Alerts')), findsOneWidget);
+    expect(find.descendant(of: navBar, matching: find.text('Safety')), findsOneWidget);
 
-    await tester.tap(find.text('Cylinders'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Cylinders')));
     await tester.pumpAndSettle();
     expect(find.text('No Cylinders Added'), findsOneWidget);
 
-    await tester.tap(find.text('Alerts'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Alerts')));
     await tester.pumpAndSettle();
     expect(find.text('No Active Alerts'), findsOneWidget);
 
-    await tester.tap(find.text('Safety'));
+    await tester.tap(find.descendant(of: navBar, matching: find.text('Safety')));
     await tester.pumpAndSettle();
     expect(find.text('Safety Center'), findsOneWidget);
 
@@ -270,6 +272,49 @@ void main() {
     );
     expect(commercialPng.usesCylinders, isFalse);
     expect(commercialPng.summary, 'Commercial • PNG • Heavy');
+  });
+
+  testWidgets('Dashboard renders quick access cards, filters safety topics, and opens details', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    expect(find.text('System Status: Safe'), findsOneWidget);
+    expect(find.text('Quick Access'), findsOneWidget);
+    expect(find.text('Usage History'), findsOneWidget);
+    expect(find.text('Preferences'), findsOneWidget);
+    expect(find.text('My Profile'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Safety Topics'),
+      250,
+      scrollable: scrollable,
+    );
+    final essentialChip = find.widgetWithText(ChoiceChip, 'Essential');
+    await tester.ensureVisible(essentialChip);
+    await tester.pumpAndSettle();
+    await tester.tap(essentialChip);
+    await tester.pumpAndSettle();
+    expect(find.text('2 guides'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Detecting Gas Leaks'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Detecting Gas Leaks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Got It'), findsOneWidget);
+
+    await tester.tap(find.text('Got It'));
+    await tester.pumpAndSettle();
+    expect(find.text('Got It'), findsNothing);
+  });
+
+  test('Safety topics catalog has complete actionable steps', () {
+    expect(kSafetyTopics, isNotEmpty);
+    for (final topic in kSafetyTopics) {
+      expect(topic.id, isNotEmpty);
+      expect(topic.title, isNotEmpty);
+      expect(topic.readTimeMinutes, greaterThan(0));
+      expect(topic.steps, isNotEmpty);
+    }
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {
