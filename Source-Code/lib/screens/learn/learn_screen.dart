@@ -386,6 +386,36 @@ class _LearnScreenState extends State<LearnScreen> {
                   Navigator.of(context).pushNamed(AppRoutes.specialAwareness),
             ),
           ),
+          const SizedBox(height: AppConstants.spacingSm),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            color: isDark
+                ? AppColors.danger.withValues(alpha: 0.16)
+                : const Color(0xFFFEECEC),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+              side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
+            ),
+            child: ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.danger,
+                child: Icon(
+                  Icons.emergency_outlined,
+                  color: AppColors.white,
+                ),
+              ),
+              title: const Text(
+                'Emergency Guide',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                'Immediate 6-step leak actions & emergency numbers',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.emergencyGuide),
+            ),
+          ),
           const SizedBox(height: AppConstants.spacingMd),
           TextField(
             controller: _searchController,

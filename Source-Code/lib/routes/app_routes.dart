@@ -5,6 +5,7 @@ import '../screens/alerts/alerts_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/registration_screen.dart';
 import '../screens/cylinders/cylinders_screen.dart';
+import '../screens/learn/emergency_guide_screen.dart';
 import '../screens/learn/gas_types_screen.dart';
 import '../screens/learn/leak_causes_screen.dart';
 import '../screens/learn/learning_modules_screen.dart';
@@ -37,6 +38,7 @@ abstract final class AppRoutes {
   static const String mythVsReality = '/myth-vs-reality';
   static const String learningModules = '/learning-modules';
   static const String specialAwareness = '/special-awareness';
+  static const String emergencyGuide = '/emergency-guide';
   static const String cylinders = '/cylinders';
   static const String alerts = '/alerts';
   static const String safety = '/safety';
@@ -59,6 +61,7 @@ abstract final class AppRoutes {
       mythVsReality: (_) => const MythVsRealityScreen(),
       learningModules: (_) => LearningModulesScreen(appState: appState),
       specialAwareness: (_) => const SpecialAwarenessScreen(),
+      emergencyGuide: (_) => EmergencyGuideScreen(appState: appState),
       cylinders: (_) => const _StandalonePage(
             title: 'Cylinders',
             child: CylindersScreen(),

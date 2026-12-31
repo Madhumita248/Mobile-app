@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/models/audience_safety_guide.dart';
+import 'package:gasguard/models/emergency_step.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_myth.dart';
 import 'package:gasguard/models/gas_type_info.dart';
@@ -882,6 +883,68 @@ void main() {
       expect(guide.rules, isNotEmpty);
       expect(guide.readinessItems, isNotEmpty);
     }
+  });
+
+  testWidgets('Emergency Guide opens from Safety Center, tracks steps, and shows helplines', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+
+    expect(find.text('Emergency Leak Guide'), findsOneWidget);
+    await tester.tap(find.text('Emergency Leak Guide'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Suspected Gas Leak?'), findsOneWidget);
+    expect(find.text('0 of 6 done'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    final firstStep = find.text('Extinguish Open Flames');
+    await tester.scrollUntilVisible(firstStep, 200, scrollable: scrollable);
+    await tester.ensureVisible(firstStep);
+    await tester.pumpAndSettle();
+    await tester.tap(firstStep);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('1 of 6 done'),
+      -200,
+      scrollable: scrollable,
+    );
+    expect(find.text('1 of 6 done'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Never Do These'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Never Do These'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Emergency Helplines'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('1906'), findsOneWidget);
+    expect(find.text('112'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Reset checklist'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('0 of 6 done'),
+      -300,
+      scrollable: scrollable,
+    );
+    expect(find.text('0 of 6 done'), findsOneWidget);
+  });
+
+  test('Emergency guide catalog has ordered steps, donts, and helplines', () {
+    expect(kEmergencySteps.length, 6);
+    for (int i = 0; i < kEmergencySteps.length; i++) {
+      expect(kEmergencySteps[i].order, i + 1);
+      expect(kEmergencySteps[i].title, isNotEmpty);
+      expect(kEmergencySteps[i].detail, isNotEmpty);
+    }
+    expect(kEmergencyDonts, isNotEmpty);
+    expect(kEmergencyHelplines, isNotEmpty);
+    expect(kRecoveryChecklist, isNotEmpty);
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {
