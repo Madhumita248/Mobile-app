@@ -50,6 +50,11 @@ class MainShell extends StatelessWidget {
                 onPressed: () => Navigator.of(context).pushNamed(AppRoutes.usageHistory),
               ),
               IconButton(
+                tooltip: 'Profile',
+                icon: const Icon(Icons.person_outline),
+                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.profile),
+              ),
+              IconButton(
                 tooltip: 'Settings',
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),

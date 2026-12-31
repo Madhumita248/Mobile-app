@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/models/user_profile.dart';
 import 'package:gasguard/routes/app_routes.dart';
 import 'package:gasguard/screens/auth/login_screen.dart';
 import 'package:gasguard/screens/auth/registration_screen.dart';
@@ -167,6 +168,49 @@ void main() {
     await tester.tap(find.byTooltip('Usage History'));
     await tester.pumpAndSettle();
     expect(find.text('No Usage Records Yet'), findsOneWidget);
+  });
+
+  testWidgets('Profile screen displays and updates user information', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(find.byTooltip('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Personal Information'), findsOneWidget);
+    expect(find.text('GasGuard Member'), findsWidgets);
+
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Edit Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Edit Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Full Name'), 'Madhumita R');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Email Address'), 'madhu@example.com');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Mobile Number'), '9876543210');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Home Address'), '42 Lake Road, Chennai');
+
+    final saveButton = find.widgetWithText(FilledButton, 'Save Changes');
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profile updated.'), findsOneWidget);
+    expect(find.text('Madhumita R'), findsWidgets);
+    expect(find.text('MR'), findsOneWidget);
+    expect(find.text('9876543210'), findsOneWidget);
+    expect(find.text('42 Lake Road, Chennai'), findsOneWidget);
+  });
+
+  test('UserProfile computes initials and copies fields cleanly', () {
+    const empty = UserProfile();
+    expect(empty.initials, 'GG');
+
+    const single = UserProfile(name: 'Madhumita');
+    expect(single.initials, 'M');
+
+    final updated = single.copyWith(name: 'Madhumita R', householdSize: 5);
+    expect(updated.initials, 'MR');
+    expect(updated.householdSize, 5);
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {

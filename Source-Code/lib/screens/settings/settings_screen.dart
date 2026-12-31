@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../providers/app_state.dart';
+import '../../routes/app_routes.dart';
+import '../../theme/app_colors.dart';
 import '../../widgets/gasguard_logo.dart';
 import '../../widgets/section_header.dart';
 
@@ -23,9 +25,37 @@ class SettingsScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: appState,
         builder: (context, _) {
+          final profile = appState.userProfile;
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+
           return ListView(
             padding: const EdgeInsets.all(AppConstants.spacingMd),
             children: [
+              const SectionHeader(title: 'Account'),
+              Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: isDark ? AppColors.teal : AppColors.navy,
+                    child: Text(
+                      profile.initials,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    profile.name.isEmpty ? 'GasGuard Member' : profile.name,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    profile.email.isEmpty ? 'Manage your profile' : profile.email,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.profile),
+                ),
+              ),
+              const SizedBox(height: AppConstants.spacingLg),
               const SectionHeader(title: 'Appearance'),
               Card(
                 child: Padding(

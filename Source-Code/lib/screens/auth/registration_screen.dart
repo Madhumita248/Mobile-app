@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../providers/app_state.dart';
 import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/validators.dart';
@@ -8,7 +9,9 @@ import '../../widgets/gasguard_logo.dart';
 
 /// User registration form with name, email, mobile, and password fields.
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({super.key});
+  const RegistrationScreen({super.key, this.appState});
+
+  final AppState? appState;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -40,6 +43,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final name = _nameController.text.trim();
+    final state = widget.appState;
+    if (state != null) {
+      state.updateUserProfile(
+        state.userProfile.copyWith(
+          name: name,
+          email: _emailController.text.trim(),
+          mobile: _mobileController.text.trim(),
+        ),
+      );
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Welcome to ${AppConstants.appName}, $name!'),

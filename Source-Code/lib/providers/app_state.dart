@@ -1,12 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Application-wide UI state (navigation tab and theme mode).
+import '../models/user_profile.dart';
+
+/// Application-wide UI state (navigation tab, theme mode, and user profile).
 class AppState extends ChangeNotifier {
   int _selectedTabIndex = 0;
   ThemeMode _themeMode = ThemeMode.system;
+  UserProfile _userProfile = const UserProfile(
+    name: 'GasGuard Member',
+    email: 'member@gasguard.local',
+    mobile: '',
+    address: '',
+    householdSize: 4,
+    emergencyContact: '',
+  );
 
   int get selectedTabIndex => _selectedTabIndex;
   ThemeMode get themeMode => _themeMode;
+  UserProfile get userProfile => _userProfile;
 
   void setSelectedTabIndex(int index) {
     if (_selectedTabIndex == index) return;
@@ -17,6 +28,11 @@ class AppState extends ChangeNotifier {
   void setThemeMode(ThemeMode mode) {
     if (_themeMode == mode) return;
     _themeMode = mode;
+    notifyListeners();
+  }
+
+  void updateUserProfile(UserProfile profile) {
+    _userProfile = profile;
     notifyListeners();
   }
 }

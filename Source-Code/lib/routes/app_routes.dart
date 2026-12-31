@@ -4,6 +4,7 @@ import '../providers/app_state.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/registration_screen.dart';
 import '../screens/main_shell.dart';
+import '../screens/profile/profile_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/usage/usage_history_screen.dart';
@@ -16,6 +17,7 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String login = '/login';
   static const String home = '/';
+  static const String profile = '/profile';
   static const String usageHistory = '/usage-history';
   static const String settings = '/settings';
 
@@ -23,9 +25,10 @@ abstract final class AppRoutes {
     return {
       splash: (_) => const SplashScreen(),
       welcome: (_) => const WelcomeScreen(),
-      register: (_) => const RegistrationScreen(),
+      register: (_) => RegistrationScreen(appState: appState),
       login: (_) => const LoginScreen(),
       home: (_) => MainShell(appState: appState),
+      profile: (_) => ProfileScreen(appState: appState),
       usageHistory: (_) => const UsageHistoryScreen(),
       settings: (_) => SettingsScreen(appState: appState),
     };
