@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/models/audience_safety_guide.dart';
+import 'package:gasguard/models/emergency_dos_donts.dart';
 import 'package:gasguard/models/emergency_step.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_myth.dart';
@@ -945,6 +946,43 @@ void main() {
     expect(kEmergencyDonts, isNotEmpty);
     expect(kEmergencyHelplines, isNotEmpty);
     expect(kRecoveryChecklist, isNotEmpty);
+  });
+
+  testWidgets("Emergency Do's & Don'ts opens from Safety Center and filters rules", (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+
+    expect(find.text("Emergency Do's & Don'ts"), findsOneWidget);
+    await tester.tap(find.text("Emergency Do's & Don'ts"));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quick Safety Reference'), findsOneWidget);
+    expect(find.text('12 rules'), findsOneWidget);
+
+    final dosChip = find.widgetWithText(ChoiceChip, "DO's");
+    await tester.ensureVisible(dosChip);
+    await tester.pumpAndSettle();
+    await tester.tap(dosChip);
+    await tester.pumpAndSettle();
+    expect(find.text("Critical DO's"), findsOneWidget);
+    expect(find.text('6 rules'), findsOneWidget);
+
+    final dontsChip = find.widgetWithText(ChoiceChip, "DON'Ts");
+    await tester.ensureVisible(dontsChip);
+    await tester.pumpAndSettle();
+    await tester.tap(dontsChip);
+    await tester.pumpAndSettle();
+    expect(find.text("Critical DON'Ts"), findsOneWidget);
+    expect(find.text('6 rules'), findsOneWidget);
+  });
+
+  test("Emergency Do's & Don'ts catalog is evenly balanced", () {
+    expect(kEmergencyGuidelines.length, 12);
+    expect(kEmergencyGuidelines.where((e) => e.isDo).length, 6);
+    expect(kEmergencyGuidelines.where((e) => !e.isDo).length, 6);
+    for (final rule in kEmergencyGuidelines) {
+      expect(rule.title, isNotEmpty);
+      expect(rule.reason, isNotEmpty);
+    }
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {

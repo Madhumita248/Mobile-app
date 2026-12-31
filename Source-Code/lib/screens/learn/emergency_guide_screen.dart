@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import '../../models/emergency_step.dart';
 import '../../providers/app_state.dart';
+import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/section_header.dart';
 
@@ -252,7 +253,14 @@ class _EmergencyGuideScreenState extends State<EmergencyGuideScreen> {
               );
             }),
             const SizedBox(height: AppConstants.spacingMd),
-            const SectionHeader(title: 'Never Do These'),
+            SectionHeader(
+              title: 'Never Do These',
+              trailing: TextButton(
+                onPressed: () => Navigator.of(context)
+                    .pushNamed(AppRoutes.emergencyDosDonts),
+                child: const Text("Full Do's & Don'ts"),
+              ),
+            ),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(AppConstants.spacingMd),
