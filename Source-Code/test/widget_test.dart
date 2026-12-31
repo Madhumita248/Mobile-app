@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/models/user_preferences.dart';
 import 'package:gasguard/models/user_profile.dart';
 import 'package:gasguard/routes/app_routes.dart';
 import 'package:gasguard/screens/auth/login_screen.dart';
@@ -211,6 +212,64 @@ void main() {
     final updated = single.copyWith(name: 'Madhumita R', householdSize: 5);
     expect(updated.initials, 'MR');
     expect(updated.householdSize, 5);
+  });
+
+  testWidgets('Preferences screen updates user category and gas usage settings', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gas Preferences'), findsOneWidget);
+    expect(find.text('Household • LPG • Moderate'), findsOneWidget);
+
+    await tester.tap(find.text('Gas Preferences'));
+    await tester.pumpAndSettle();
+    expect(find.text('Usage Profile Summary'), findsOneWidget);
+
+    await tester.tap(find.text('Commercial'));
+    await tester.pumpAndSettle();
+    expect(find.text('Commercial • LPG • Moderate'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).last;
+    await tester.scrollUntilVisible(
+      find.text('Heavy'),
+      250,
+      scrollable: scrollable,
+    );
+    await tester.ensureVisible(find.text('Heavy'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Heavy'));
+    await tester.pumpAndSettle();
+
+    final saveButton = find.widgetWithText(FilledButton, 'Save Preferences');
+    await tester.scrollUntilVisible(
+      saveButton,
+      250,
+      scrollable: scrollable,
+    );
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Preferences saved.'), findsOneWidget);
+    expect(find.text('Commercial • LPG • Heavy'), findsOneWidget);
+  });
+
+  test('UserPreferences computes cylinder estimates and copies fields', () {
+    const defaults = UserPreferences();
+    expect(defaults.category, UserCategory.household);
+    expect(defaults.usesCylinders, isTrue);
+    expect(defaults.formattedCylinderSize, '14.2 kg');
+    expect(defaults.estimatedDaysPerCylinder, 32);
+
+    final commercialPng = defaults.copyWith(
+      category: UserCategory.commercial,
+      gasType: GasType.png,
+      usageFrequency: UsageFrequency.heavy,
+    );
+    expect(commercialPng.usesCylinders, isFalse);
+    expect(commercialPng.summary, 'Commercial • PNG • Heavy');
   });
 
   test('AppTheme configures navy, teal, orange, and white palette', () {

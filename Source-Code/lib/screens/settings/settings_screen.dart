@@ -26,6 +26,7 @@ class SettingsScreen extends StatelessWidget {
         listenable: appState,
         builder: (context, _) {
           final profile = appState.userProfile;
+          final preferences = appState.userPreferences;
           final isDark = Theme.of(context).brightness == Brightness.dark;
 
           return ListView(
@@ -33,26 +34,41 @@ class SettingsScreen extends StatelessWidget {
             children: [
               const SectionHeader(title: 'Account'),
               Card(
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: isDark ? AppColors.teal : AppColors.navy,
-                    child: Text(
-                      profile.initials,
-                      style: const TextStyle(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.w700,
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: isDark ? AppColors.teal : AppColors.navy,
+                        child: Text(
+                          profile.initials,
+                          style: const TextStyle(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
+                      title: Text(
+                        profile.name.isEmpty ? 'GasGuard Member' : profile.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        profile.email.isEmpty ? 'Manage your profile' : profile.email,
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.profile),
                     ),
-                  ),
-                  title: Text(
-                    profile.name.isEmpty ? 'GasGuard Member' : profile.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    profile.email.isEmpty ? 'Manage your profile' : profile.email,
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.profile),
+                    const Divider(),
+                    ListTile(
+                      leading: const Icon(Icons.tune_outlined),
+                      title: const Text(
+                        'Gas Preferences',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(preferences.summary),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.preferences),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppConstants.spacingLg),

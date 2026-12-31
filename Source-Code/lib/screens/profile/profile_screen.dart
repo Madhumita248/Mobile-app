@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../providers/app_state.dart';
+import '../../routes/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/validators.dart';
 import '../../widgets/section_header.dart';
@@ -115,6 +116,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         listenable: widget.appState,
         builder: (context, _) {
           final profile = widget.appState.userProfile;
+          final preferences = widget.appState.userPreferences;
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -181,6 +183,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: AppConstants.spacingLg),
+                  const SectionHeader(title: 'Gas Usage Preferences'),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.tune_outlined),
+                      title: Text(
+                        preferences.summary,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        preferences.usesCylinders
+                            ? '${preferences.formattedCylinderSize} cylinder • Alert at ${preferences.lowGasThresholdPercent}%'
+                            : 'Alert at ${preferences.lowGasThresholdPercent}%',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () =>
+                          Navigator.of(context).pushNamed(AppRoutes.preferences),
                     ),
                   ),
                   const SizedBox(height: AppConstants.spacingLg),
