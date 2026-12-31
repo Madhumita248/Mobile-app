@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/learning_module.dart';
 import '../models/user_preferences.dart';
 import '../models/user_profile.dart';
 
@@ -18,6 +19,7 @@ class AppState extends ChangeNotifier {
   UserPreferences _userPreferences = const UserPreferences();
   final Set<String> _completedTopicIds = <String>{};
   final Set<String> _checkedPreventionTipIds = <String>{};
+  final Set<String> _completedLessonIds = <String>{};
 
   int get selectedTabIndex => _selectedTabIndex;
   ThemeMode get themeMode => _themeMode;
@@ -26,10 +28,21 @@ class AppState extends ChangeNotifier {
   Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
   Set<String> get checkedPreventionTipIds =>
       Set.unmodifiable(_checkedPreventionTipIds);
+  Set<String> get completedLessonIds => Set.unmodifiable(_completedLessonIds);
 
   bool isTopicCompleted(String topicId) => _completedTopicIds.contains(topicId);
   bool isPreventionTipChecked(String tipId) =>
       _checkedPreventionTipIds.contains(tipId);
+  bool isLessonCompleted(String lessonId) =>
+      _completedLessonIds.contains(lessonId);
+
+  int completedLessonsCountFor(LearningModule module) => module.lessons
+      .where((lesson) => _completedLessonIds.contains(lesson.id))
+      .length;
+
+  bool isModuleCompleted(LearningModule module) =>
+      module.lessons.isNotEmpty &&
+      completedLessonsCountFor(module) == module.lessons.length;
 
   void setSelectedTabIndex(int index) {
     if (_selectedTabIndex == index) return;
@@ -71,5 +84,20 @@ class AppState extends ChangeNotifier {
     if (_checkedPreventionTipIds.isEmpty) return;
     _checkedPreventionTipIds.clear();
     notifyListeners();
+  }
+
+  void completeLesson(String lessonId) {
+    if (_completedLessonIds.add(lessonId)) {
+      notifyListeners();
+    }
+  }
+
+  void resetModuleProgress(LearningModule module) {
+    final ids = module.lessons.map((l) => l.id).toSet();
+    final before = _completedLessonIds.length;
+    _completedLessonIds.removeAll(ids);
+    if (_completedLessonIds.length != before) {
+      notifyListeners();
+    }
   }
 }

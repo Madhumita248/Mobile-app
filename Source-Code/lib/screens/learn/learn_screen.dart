@@ -324,6 +324,36 @@ class _LearnScreenState extends State<LearnScreen> {
                   Navigator.of(context).pushNamed(AppRoutes.mythVsReality),
             ),
           ),
+          const SizedBox(height: AppConstants.spacingSm),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            color: isDark
+                ? AppColors.teal.withValues(alpha: 0.16)
+                : AppColors.tealSoft,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+              side: BorderSide(color: AppColors.teal.withValues(alpha: 0.35)),
+            ),
+            child: ListTile(
+              leading: const CircleAvatar(
+                backgroundColor: AppColors.teal,
+                child: Icon(
+                  Icons.school_outlined,
+                  color: AppColors.white,
+                ),
+              ),
+              title: const Text(
+                'Learning Modules',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: const Text(
+                '4 short interactive courses with quick checks',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.learningModules),
+            ),
+          ),
           const SizedBox(height: AppConstants.spacingMd),
           TextField(
             controller: _searchController,

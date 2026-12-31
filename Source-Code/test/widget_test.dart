@@ -4,6 +4,7 @@ import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_myth.dart';
 import 'package:gasguard/models/gas_type_info.dart';
+import 'package:gasguard/models/learning_module.dart';
 import 'package:gasguard/models/prevention_tip.dart';
 import 'package:gasguard/models/safety_topic.dart';
 import 'package:gasguard/models/user_preferences.dart';
@@ -725,6 +726,89 @@ void main() {
     for (final myth in kGasMyths) {
       expect(myth.statement, isNotEmpty);
       expect(myth.reality, isNotEmpty);
+    }
+  });
+
+  testWidgets('Learning Modules filters, plays lessons, checks answers, and tracks progress', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Learn'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final modulesTile = find.text('Learning Modules');
+    await tester.scrollUntilVisible(
+      modulesTile,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(modulesTile);
+    await tester.pumpAndSettle();
+    await tester.tap(modulesTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Short Interactive Courses'), findsOneWidget);
+    expect(find.text('0 of 12 lessons completed'), findsOneWidget);
+
+    final beginnerChip = find.widgetWithText(ChoiceChip, 'Beginner');
+    await tester.ensureVisible(beginnerChip);
+    await tester.pumpAndSettle();
+    await tester.tap(beginnerChip);
+    await tester.pumpAndSettle();
+    expect(find.text('1 module'), findsOneWidget);
+
+    final moduleCard = find.text('Gas Basics & Properties');
+    await tester.ensureVisible(moduleCard);
+    await tester.pumpAndSettle();
+    await tester.tap(moduleCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lesson 1 of 3'), findsOneWidget);
+    expect(find.text('LPG vs PNG Supply'), findsOneWidget);
+
+    final playerScroll = find.byType(Scrollable).first;
+    final answerOption = find.text('Underground metered pipelines');
+    await tester.scrollUntilVisible(answerOption, 250, scrollable: playerScroll);
+    await tester.ensureVisible(answerOption);
+    await tester.pumpAndSettle();
+    await tester.tap(answerOption);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Correct!'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Next Lesson'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson 2 of 3'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Next Lesson'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lesson 3 of 3'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Finish Module'));
+    await tester.pumpAndSettle();
+    expect(find.text('Module Completed!'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Back to Modules'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 of 12 lessons completed'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+  });
+
+  test('Learning modules catalog has valid lessons and quick checks', () {
+    expect(kLearningModules.length, 4);
+    for (final module in kLearningModules) {
+      expect(module.lessons, isNotEmpty);
+      expect(module.durationMinutes, greaterThan(0));
+      for (final lesson in module.lessons) {
+        expect(lesson.title, isNotEmpty);
+        expect(lesson.body, isNotEmpty);
+        expect(lesson.keyPoint, isNotEmpty);
+        expect(lesson.options.length, greaterThanOrEqualTo(2));
+        expect(lesson.correctIndex, inInclusiveRange(0, lesson.options.length - 1));
+      }
     }
   });
 
