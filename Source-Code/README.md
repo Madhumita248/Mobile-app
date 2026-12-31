@@ -1,6 +1,6 @@
-# Source-Code/
+# GasGuard (`Source-Code/`)
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+The **GasGuard** Flutter application lives here. Run all `flutter` commands from this folder.
 
 ```powershell
 cd Source-Code
@@ -10,11 +10,25 @@ flutter run            # Android device / emulator
 flutter build apk --release
 ```
 
-## Starting a new project here
+## Project Structure
 
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
+```text
+lib/
+├── main.dart                     # Application entry point
+├── app.dart                      # Root MaterialApp, theme, and routing
+├── core/
+│   ├── constants/
+│   │   └── app_constants.dart    # Shared app metadata, spacing, and radii
+│   └── errors/                   # Error and exception types
+├── models/                       # Domain data models
+├── providers/                    # State management
+├── routes/
+│   └── app_routes.dart           # Named routes and route registry
+├── screens/
+│   └── home_screen.dart          # Initial GasGuard home shell
+├── services/                     # Local storage, sensors, and alerts
+├── theme/
+│   └── app_theme.dart            # Material 3 light & dark themes
+├── utils/                        # Formatters, validators, and helpers
+└── widgets/                      # Reusable UI components
 ```
-

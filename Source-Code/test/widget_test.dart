@@ -1,13 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:rainwater_calculator/app.dart';
+import 'package:gasguard/app.dart';
+import 'package:gasguard/core/constants/app_constants.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
-    expect(find.text('RainWater'), findsOneWidget);
-    expect(find.text('Calculate'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Guide'), findsOneWidget);
+  testWidgets('GasGuard app renders home shell', (tester) async {
+    await tester.pumpWidget(const GasGuardApp());
+
+    expect(find.text(AppConstants.appName), findsWidgets);
+    expect(find.text(AppConstants.appTagline), findsOneWidget);
   });
 }
