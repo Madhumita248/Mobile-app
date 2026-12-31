@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/emergency_contact.dart';
 import '../models/learning_module.dart';
@@ -8,6 +11,10 @@ import '../models/user_profile.dart';
 
 /// Application-wide UI state (navigation tab, theme mode, profile, and preferences).
 class AppState extends ChangeNotifier {
+  AppState() {
+    _loadFamilyPlan();
+  }
+
   int _selectedTabIndex = 0;
   ThemeMode _themeMode = ThemeMode.system;
   bool _accessibilityMode = false;
@@ -24,7 +31,10 @@ class AppState extends ChangeNotifier {
   final Set<String> _checkedPreventionTipIds = <String>{};
   final Set<String> _completedLessonIds = <String>{};
   final List<EmergencyContact> _customEmergencyContacts = <EmergencyContact>[];
-  final List<SafetyChecklistItem> _customChecklistItems = <SafetyChecklistItem>[];
+  final List<EmergencyContact> _familyEmergencyContacts = <EmergencyContact>[];
+  String _familyMeetingLocation = '';
+  final List<SafetyChecklistItem> _customChecklistItems =
+      <SafetyChecklistItem>[];
   final Set<String> _checkedHouseholdItemIds = <String>{};
   DateTime? _lastChecklistCompletedAt;
 
@@ -39,6 +49,9 @@ class AppState extends ChangeNotifier {
   Set<String> get completedLessonIds => Set.unmodifiable(_completedLessonIds);
   List<EmergencyContact> get customEmergencyContacts =>
       List.unmodifiable(_customEmergencyContacts);
+  List<EmergencyContact> get familyEmergencyContacts =>
+      List.unmodifiable(_familyEmergencyContacts);
+  String get familyMeetingLocation => _familyMeetingLocation;
   List<SafetyChecklistItem> get householdChecklistItems =>
       List.unmodifiable([...kDefaultHouseholdChecklist, ..._customChecklistItems]);
   Set<String> get checkedHouseholdItemIds =>
@@ -128,6 +141,7 @@ class AppState extends ChangeNotifier {
   void addCustomEmergencyContact(EmergencyContact contact) {
     _customEmergencyContacts.add(contact);
     notifyListeners();
+    _persistContacts();
   }
 
   void removeCustomEmergencyContact(String id) {
@@ -135,6 +149,103 @@ class AppState extends ChangeNotifier {
     _customEmergencyContacts.removeWhere((contact) => contact.id == id);
     if (_customEmergencyContacts.length != before) {
       notifyListeners();
+      _persistContacts();
+    }
+  }
+
+  void updateFamilyMeetingLocation(String location) {
+    final nextLocation = location.trim();
+    if (_familyMeetingLocation == nextLocation) return;
+    _familyMeetingLocation = nextLocation;
+    notifyListeners();
+    _persistFamilyPlan();
+  }
+
+  void addFamilyEmergencyContact(EmergencyContact contact) {
+    _familyEmergencyContacts.add(contact);
+    notifyListeners();
+    _persistFamilyPlan();
+  }
+
+  void removeFamilyEmergencyContact(String id) {
+    final before = _familyEmergencyContacts.length;
+    _familyEmergencyContacts.removeWhere((contact) => contact.id == id);
+    if (_familyEmergencyContacts.length != before) {
+      notifyListeners();
+      _persistFamilyPlan();
+    }
+  }
+
+  Future<void> _loadFamilyPlan() async {
+    final preferences = await SharedPreferences.getInstance();
+    _familyMeetingLocation =
+        preferences.getString('family_meeting_location') ?? '';
+    _familyEmergencyContacts
+      ..clear()
+      ..addAll(
+        _decodeContacts(preferences.getString('family_emergency_contacts')),
+      );
+    _customEmergencyContacts
+      ..clear()
+      ..addAll(
+        _decodeContacts(preferences.getString('custom_emergency_contacts')),
+      );
+    notifyListeners();
+  }
+
+  Future<void> _persistFamilyPlan() async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(
+      'family_meeting_location',
+      _familyMeetingLocation,
+    );
+    await preferences.setString(
+      'family_emergency_contacts',
+      jsonEncode(_familyEmergencyContacts.map(_encodeContact).toList()),
+    );
+  }
+
+  Future<void> _persistContacts() async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString(
+      'custom_emergency_contacts',
+      jsonEncode(_customEmergencyContacts.map(_encodeContact).toList()),
+    );
+  }
+
+  Map<String, dynamic> _encodeContact(EmergencyContact contact) => {
+    'id': contact.id,
+    'name': contact.name,
+    'number': contact.number,
+    'description': contact.description,
+    'availability': contact.availability,
+    'isVerified': contact.isVerified,
+    'isCustom': contact.isCustom,
+  };
+
+  List<EmergencyContact> _decodeContacts(String? raw) {
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final values = jsonDecode(raw) as List<dynamic>;
+      return values
+          .whereType<Map>()
+          .map(
+            (value) => EmergencyContact(
+              id: value['id'] as String,
+              name: value['name'] as String,
+              number: value['number'] as String,
+              description:
+                  (value['description'] as String?) ??
+                  'Saved emergency contact.',
+              category: ContactCategory.personal,
+              availability: (value['availability'] as String?) ?? 'Saved',
+              isVerified: value['isVerified'] as bool? ?? false,
+              isCustom: value['isCustom'] as bool? ?? true,
+            ),
+          )
+          .toList();
+    } catch (_) {
+      return const [];
     }
   }
 

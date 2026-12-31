@@ -189,6 +189,24 @@ class SafetyScreen extends StatelessWidget {
                 onTap: () =>
                     Navigator.of(context).pushNamed(AppRoutes.specialAwareness),
               ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(
+                  Icons.home_work_outlined,
+                  color: AppColors.navy,
+                ),
+                title: const Text(
+                  'Family Emergency Plan',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text(
+                  'Save family contacts and a meeting location',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    Navigator.of(context)
+                        .pushNamed(AppRoutes.familyEmergencyPlan),
+              ),
             ],
           ),
         ),

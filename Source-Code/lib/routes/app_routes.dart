@@ -20,6 +20,7 @@ import '../screens/preferences/preferences_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/safety/accessibility_emergency_screen.dart';
 import '../screens/safety/emergency_contacts_screen.dart';
+import '../screens/safety/family_emergency_plan_screen.dart';
 import '../screens/safety/safety_checklist_screen.dart';
 import '../screens/safety/safety_screen.dart';
 import '../screens/settings/settings_screen.dart';
@@ -47,6 +48,7 @@ abstract final class AppRoutes {
   static const String emergencyDosDonts = '/emergency-dos-donts';
   static const String quickReference = '/quick-reference';
   static const String emergencyContacts = '/emergency-contacts';
+  static const String familyEmergencyPlan = '/family-emergency-plan';
   static const String accessibilityMode = '/accessibility-mode';
   static const String safetyChecklist = '/safety-checklist';
   static const String cylinders = '/cylinders';
@@ -75,6 +77,7 @@ abstract final class AppRoutes {
       emergencyDosDonts: (_) => const EmergencyDosDontsScreen(),
       quickReference: (_) => QuickReferenceScreen(appState: appState),
       emergencyContacts: (_) => EmergencyContactsScreen(appState: appState),
+      familyEmergencyPlan: (_) => FamilyEmergencyPlanScreen(appState: appState),
       accessibilityMode: (_) => AccessibilityEmergencyScreen(appState: appState),
       safetyChecklist: (_) => SafetyChecklistScreen(appState: appState),
       cylinders: (_) => const _StandalonePage(
