@@ -31,31 +31,38 @@ import 'package:gasguard/widgets/warning_sign_illustration.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Splash navigates to welcome screen and Get Started opens registration', (tester) async {
-    await tester.pumpWidget(const GasGuardApp());
+  testWidgets(
+    'Splash navigates to welcome screen and Get Started opens registration',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp());
 
-    expect(find.byType(SplashScreen), findsOneWidget);
-    expect(find.byType(GasGuardLogo), findsOneWidget);
-    expect(find.text(AppConstants.appTagline), findsOneWidget);
-    expect(
-      find.text(AppConstants.appName, findRichText: true),
-      findsOneWidget,
+      expect(find.byType(SplashScreen), findsOneWidget);
+      expect(find.byType(GasGuardLogo), findsOneWidget);
+      expect(find.text(AppConstants.appTagline), findsOneWidget);
+      expect(
+        find.text(AppConstants.appName, findRichText: true),
+        findsOneWidget,
+      );
+
+      await tester.pump(const Duration(milliseconds: 2300));
+      await tester.pumpAndSettle();
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      expect(find.byType(SafetyIllustration), findsOneWidget);
+      expect(find.text('Get Started'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Get Started'));
+      await tester.tap(find.text('Get Started'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RegistrationScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets('Registration validates fields and submits to main shell', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const GasGuardApp(initialRoute: AppRoutes.register),
     );
-
-    await tester.pump(const Duration(milliseconds: 2300));
-    await tester.pumpAndSettle();
-    expect(find.byType(WelcomeScreen), findsOneWidget);
-    expect(find.byType(SafetyIllustration), findsOneWidget);
-    expect(find.text('Get Started'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('Get Started'));
-    await tester.tap(find.text('Get Started'));
-    await tester.pumpAndSettle();
-    expect(find.byType(RegistrationScreen), findsOneWidget);
-  });
-
-  testWidgets('Registration validates fields and submits to main shell', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.register));
 
     expect(find.text('Full Name'), findsOneWidget);
     expect(find.text('Email Address'), findsOneWidget);
@@ -73,10 +80,22 @@ void main() {
     expect(find.text('Please enter your mobile number.'), findsOneWidget);
     expect(find.text('Please create a password.'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Full Name'), 'Madhumita');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email Address'), 'madhu@example.com');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Mobile Number'), '9876543210');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'SafeGas123');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Madhumita',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email Address'),
+      'madhu@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Mobile Number'),
+      '9876543210',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'SafeGas123',
+    );
 
     await tester.tap(find.byTooltip('Show password'));
     await tester.pump();
@@ -89,51 +108,60 @@ void main() {
     expect(find.byType(MainShell), findsOneWidget);
   });
 
-  testWidgets('Login validates fields, handles forgot password, and opens main shell', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.login));
+  testWidgets(
+    'Login validates fields, handles forgot password, and opens main shell',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.login));
 
-    expect(find.byType(LoginScreen), findsOneWidget);
-    expect(find.text('Email Address'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Forgot Password?'), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.text('Email Address'), findsOneWidget);
+      expect(find.text('Password'), findsOneWidget);
+      expect(find.text('Forgot Password?'), findsOneWidget);
 
-    final signInButton = find.widgetWithText(FilledButton, 'Sign In');
-    await tester.ensureVisible(signInButton);
-    await tester.pumpAndSettle();
-    await tester.tap(signInButton);
-    await tester.pumpAndSettle();
+      final signInButton = find.widgetWithText(FilledButton, 'Sign In');
+      await tester.ensureVisible(signInButton);
+      await tester.pumpAndSettle();
+      await tester.tap(signInButton);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Please enter your email address.'), findsOneWidget);
-    expect(find.text('Please enter your password.'), findsOneWidget);
+      expect(find.text('Please enter your email address.'), findsOneWidget);
+      expect(find.text('Please enter your password.'), findsOneWidget);
 
-    // Forgot Password dialog flow
-    await tester.tap(find.text('Forgot Password?'));
-    await tester.pumpAndSettle();
-    expect(find.text('Reset Password'), findsOneWidget);
-    await tester.enterText(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(TextFormField),
-      ),
-      'madhu@example.com',
-    );
-    await tester.tap(find.widgetWithText(FilledButton, 'Send Reset Link'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('madhu@example.com'), findsOneWidget);
+      // Forgot Password dialog flow
+      await tester.tap(find.text('Forgot Password?'));
+      await tester.pumpAndSettle();
+      expect(find.text('Reset Password'), findsOneWidget);
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextFormField),
+        ),
+        'madhu@example.com',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Send Reset Link'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('madhu@example.com'), findsOneWidget);
 
-    // Valid sign-in
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email Address'), 'madhu@example.com');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'anypass');
-    await tester.tap(find.byTooltip('Show password'));
-    await tester.pump();
-    expect(find.byTooltip('Hide password'), findsOneWidget);
+      // Valid sign-in
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email Address'),
+        'madhu@example.com',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        'anypass',
+      );
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expect(find.byTooltip('Hide password'), findsOneWidget);
 
-    await tester.ensureVisible(signInButton);
-    await tester.pumpAndSettle();
-    await tester.tap(signInButton);
-    await tester.pumpAndSettle();
-    expect(find.byType(MainShell), findsOneWidget);
-  });
+      await tester.ensureVisible(signInButton);
+      await tester.pumpAndSettle();
+      await tester.tap(signInButton);
+      await tester.pumpAndSettle();
+      expect(find.byType(MainShell), findsOneWidget);
+    },
+  );
 
   test('Validators reject invalid registration values', () {
     expect(Validators.name('A'), isNotNull);
@@ -149,16 +177,30 @@ void main() {
     expect(Validators.loginPassword('secret'), isNull);
   });
 
-  testWidgets('GasGuard shell renders Home, Learn, Quiz, and Profile tabs', (tester) async {
+  testWidgets('GasGuard shell renders Home, Learn, Quiz, and Profile tabs', (
+    tester,
+  ) async {
     await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
     expect(find.byType(GasGuardLogoWordmark), findsOneWidget);
     expect(find.byType(GasGuardLogo), findsOneWidget);
     final navBar = find.byType(NavigationBar);
-    expect(find.descendant(of: navBar, matching: find.text('Home')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Learn')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Quiz')), findsOneWidget);
-    expect(find.descendant(of: navBar, matching: find.text('Profile')), findsOneWidget);
+    expect(
+      find.descendant(of: navBar, matching: find.text('Home')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: navBar, matching: find.text('Learn')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: navBar, matching: find.text('Quiz')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: navBar, matching: find.text('Profile')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.descendant(of: navBar, matching: find.text('Learn')));
     await tester.pumpAndSettle();
@@ -168,7 +210,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Gas Safety Quizzes'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await tester.tap(
+      find.descendant(of: navBar, matching: find.text('Profile')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Personal Information'), findsOneWidget);
 
@@ -195,7 +239,9 @@ void main() {
     expect(find.text('No Usage Records Yet'), findsOneWidget);
   });
 
-  testWidgets('Profile screen displays and updates user information', (tester) async {
+  testWidgets('Profile screen displays and updates user information', (
+    tester,
+  ) async {
     await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
     await tester.tap(
@@ -214,10 +260,22 @@ void main() {
     await tester.tap(editButton);
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Full Name'), 'Madhumita R');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email Address'), 'madhu@example.com');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Mobile Number'), '9876543210');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Home Address'), '42 Lake Road, Chennai');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name'),
+      'Madhumita R',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email Address'),
+      'madhu@example.com',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Mobile Number'),
+      '9876543210',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Home Address'),
+      '42 Lake Road, Chennai',
+    );
 
     final saveButton = find.widgetWithText(FilledButton, 'Save Changes');
     await tester.ensureVisible(saveButton);
@@ -244,47 +302,46 @@ void main() {
     expect(updated.householdSize, 5);
   });
 
-  testWidgets('Preferences screen updates user category and gas usage settings', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+  testWidgets(
+    'Preferences screen updates user category and gas usage settings',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-    expect(find.text('Gas Preferences'), findsOneWidget);
-    expect(find.text('Household • LPG • Moderate'), findsOneWidget);
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Gas Preferences'), findsOneWidget);
+      expect(find.text('Household • LPG • Moderate'), findsOneWidget);
 
-    await tester.tap(find.text('Gas Preferences'));
-    await tester.pumpAndSettle();
-    expect(find.text('Usage Profile Summary'), findsOneWidget);
+      await tester.tap(find.text('Gas Preferences'));
+      await tester.pumpAndSettle();
+      expect(find.text('Usage Profile Summary'), findsOneWidget);
 
-    await tester.tap(find.text('Commercial'));
-    await tester.pumpAndSettle();
-    expect(find.text('Commercial • LPG • Moderate'), findsOneWidget);
+      await tester.tap(find.text('Commercial'));
+      await tester.pumpAndSettle();
+      expect(find.text('Commercial • LPG • Moderate'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(
-      find.text('Heavy'),
-      250,
-      scrollable: scrollable,
-    );
-    await tester.ensureVisible(find.text('Heavy'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Heavy'));
-    await tester.pumpAndSettle();
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Heavy'),
+        250,
+        scrollable: scrollable,
+      );
+      await tester.ensureVisible(find.text('Heavy'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Heavy'));
+      await tester.pumpAndSettle();
 
-    final saveButton = find.widgetWithText(FilledButton, 'Save Preferences');
-    await tester.scrollUntilVisible(
-      saveButton,
-      250,
-      scrollable: scrollable,
-    );
-    await tester.ensureVisible(saveButton);
-    await tester.pumpAndSettle();
-    await tester.tap(saveButton);
-    await tester.pumpAndSettle();
+      final saveButton = find.widgetWithText(FilledButton, 'Save Preferences');
+      await tester.scrollUntilVisible(saveButton, 250, scrollable: scrollable);
+      await tester.ensureVisible(saveButton);
+      await tester.pumpAndSettle();
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Preferences saved.'), findsOneWidget);
-    expect(find.text('Commercial • LPG • Heavy'), findsOneWidget);
-  });
+      expect(find.text('Preferences saved.'), findsOneWidget);
+      expect(find.text('Commercial • LPG • Heavy'), findsOneWidget);
+    },
+  );
 
   test('UserPreferences computes cylinder estimates and copies fields', () {
     const defaults = UserPreferences();
@@ -302,137 +359,153 @@ void main() {
     expect(commercialPng.summary, 'Commercial • PNG • Heavy');
   });
 
-  testWidgets('Dashboard renders quick access cards, filters safety topics, and opens details', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+  testWidgets(
+    'Dashboard renders quick access cards, filters safety topics, and opens details',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
-    expect(find.text('System Status: Safe'), findsOneWidget);
-    expect(find.text('Quick Access'), findsOneWidget);
-    expect(find.text('Usage History'), findsOneWidget);
-    expect(find.text('Preferences'), findsOneWidget);
-    expect(find.text('My Profile'), findsOneWidget);
+      expect(find.text('System Status: Safe'), findsOneWidget);
+      expect(find.text('Quick Access'), findsOneWidget);
+      expect(find.text('Usage History'), findsOneWidget);
+      expect(find.text('Preferences'), findsOneWidget);
+      expect(find.text('My Profile'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).last;
-    final essentialChip = find.widgetWithText(ChoiceChip, 'Essential');
-    await tester.scrollUntilVisible(
-      essentialChip,
-      200,
-      scrollable: scrollable,
-    );
-    await tester.ensureVisible(essentialChip);
-    await tester.pumpAndSettle();
-    await tester.tap(essentialChip);
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Safety Topics'),
-      -150,
-      scrollable: scrollable,
-    );
-    expect(find.text('3 guides'), findsOneWidget);
+      final scrollable = find.byType(Scrollable).first;
+      final essentialChip = find.widgetWithText(ChoiceChip, 'Essential');
+      await tester.scrollUntilVisible(
+        essentialChip,
+        200,
+        scrollable: scrollable,
+      );
+      await tester.ensureVisible(essentialChip);
+      await tester.pumpAndSettle();
+      await tester.tap(essentialChip);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Safety Topics'),
+        -150,
+        scrollable: scrollable,
+      );
+      expect(find.text('3 guides'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Detecting Gas Leaks'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Detecting Gas Leaks'));
-    await tester.pumpAndSettle();
-    expect(find.text('Got It'), findsOneWidget);
+      await tester.ensureVisible(find.text('Detecting Gas Leaks'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Detecting Gas Leaks'));
+      await tester.pumpAndSettle();
+      expect(find.text('Got It'), findsOneWidget);
 
-    await tester.tap(find.text('Got It'));
-    await tester.pumpAndSettle();
-    expect(find.text('Got It'), findsNothing);
-  });
+      await tester.tap(find.text('Got It'));
+      await tester.pumpAndSettle();
+      expect(find.text('Got It'), findsNothing);
+    },
+  );
 
-  testWidgets('Learn library searches, filters, opens detail, and tracks progress', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+  testWidgets(
+    'Learn library searches, filters, opens detail, and tracks progress',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Learn'),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Learn'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Safety Learning Hub'), findsOneWidget);
-    expect(find.text('0 of 8 completed'), findsOneWidget);
+      expect(find.text('Safety Learning Hub'), findsOneWidget);
+      expect(find.text('0 of 8 completed'), findsOneWidget);
 
-    final searchInput = find.byType(TextField);
-    await tester.scrollUntilVisible(
-      searchInput,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(searchInput);
-    await tester.pumpAndSettle();
-    await tester.enterText(searchInput, 'carbon');
-    await tester.pumpAndSettle();
-    expect(find.text('1 topic'), findsOneWidget);
-    expect(find.text('Carbon Monoxide Risks'), findsOneWidget);
+      final searchInput = find.byType(TextField);
+      await tester.scrollUntilVisible(
+        searchInput,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(searchInput);
+      await tester.pumpAndSettle();
+      await tester.enterText(searchInput, 'carbon');
+      await tester.pumpAndSettle();
+      expect(find.text('1 topic'), findsOneWidget);
+      expect(find.text('Carbon Monoxide Risks'), findsOneWidget);
 
-    final learnScroll = find.byType(Scrollable).first;
-    final coCard = find.text('Carbon Monoxide Risks');
-    await tester.scrollUntilVisible(coCard, 200, scrollable: learnScroll);
-    await tester.ensureVisible(coCard);
-    await tester.pumpAndSettle();
-    await tester.tap(coCard);
-    await tester.pumpAndSettle();
-    expect(find.text('Key Takeaway'), findsOneWidget);
+      final learnScroll = find.byType(Scrollable).first;
+      final coCard = find.text('Carbon Monoxide Risks');
+      await tester.scrollUntilVisible(coCard, 200, scrollable: learnScroll);
+      await tester.ensureVisible(coCard);
+      await tester.pumpAndSettle();
+      await tester.tap(coCard);
+      await tester.pumpAndSettle();
+      expect(find.text('Key Takeaway'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).last;
-    await tester.scrollUntilVisible(
-      find.text("Do's"),
-      250,
-      scrollable: scrollable,
-    );
-    expect(find.text("Do's"), findsOneWidget);
+      final scrollable = find.byType(Scrollable).last;
+      await tester.scrollUntilVisible(
+        find.text("Do's"),
+        250,
+        scrollable: scrollable,
+      );
+      expect(find.text("Do's"), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text("Don'ts"),
-      250,
-      scrollable: scrollable,
-    );
-    expect(find.text("Don'ts"), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text("Don'ts"),
+        250,
+        scrollable: scrollable,
+      );
+      expect(find.text("Don'ts"), findsOneWidget);
 
-    final markComplete = find.widgetWithText(FilledButton, 'Mark as Completed');
-    await tester.scrollUntilVisible(markComplete, 300, scrollable: scrollable);
-    await tester.ensureVisible(markComplete);
-    await tester.pumpAndSettle();
-    await tester.tap(markComplete);
-    await tester.pumpAndSettle();
+      final markComplete = find.widgetWithText(
+        FilledButton,
+        'Mark as Completed',
+      );
+      await tester.scrollUntilVisible(
+        markComplete,
+        300,
+        scrollable: scrollable,
+      );
+      await tester.ensureVisible(markComplete);
+      await tester.pumpAndSettle();
+      await tester.tap(markComplete);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Completed — Mark Unread'), findsOneWidget);
+      expect(find.text('Completed — Mark Unread'), findsOneWidget);
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('1 of 8 completed'),
-      -200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('1 of 8 completed'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('1 of 8 completed'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('1 of 8 completed'), findsOneWidget);
 
-    final searchField = find.byType(TextField);
-    await tester.scrollUntilVisible(
-      searchField,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(searchField);
-    await tester.pumpAndSettle();
-    await tester.enterText(searchField, 'zzznomatch');
-    await tester.pumpAndSettle();
-    expect(find.text('No Matching Topics'), findsOneWidget);
+      final searchField = find.byType(TextField);
+      await tester.scrollUntilVisible(
+        searchField,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(searchField);
+      await tester.pumpAndSettle();
+      await tester.enterText(searchField, 'zzznomatch');
+      await tester.pumpAndSettle();
+      expect(find.text('No Matching Topics'), findsOneWidget);
 
-    final clearFiltersButton = find.widgetWithText(OutlinedButton, 'Clear Filters');
-    await tester.scrollUntilVisible(
-      clearFiltersButton,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(clearFiltersButton);
-    await tester.pumpAndSettle();
-    await tester.tap(clearFiltersButton);
-    await tester.pumpAndSettle();
-    expect(find.text('8 topics'), findsOneWidget);
-  });
+      final clearFiltersButton = find.widgetWithText(
+        OutlinedButton,
+        'Clear Filters',
+      );
+      await tester.scrollUntilVisible(
+        clearFiltersButton,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(clearFiltersButton);
+      await tester.pumpAndSettle();
+      await tester.tap(clearFiltersButton);
+      await tester.pumpAndSettle();
+      expect(find.text('8 topics'), findsOneWidget);
+    },
+  );
 
   test('Safety topics catalog has complete actionable steps and metadata', () {
     expect(kSafetyTopics.length, 8);
@@ -449,7 +522,9 @@ void main() {
     expect(kSafetyTopics.first.matchesQuery('zzznomatch'), isFalse);
   });
 
-  testWidgets('Gas Types guide opens from Learn and expands PNG profile', (tester) async {
+  testWidgets('Gas Types guide opens from Learn and expands PNG profile', (
+    tester,
+  ) async {
     await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
     await tester.tap(
@@ -506,40 +581,43 @@ void main() {
     );
   });
 
-  testWidgets('Causes of Gas Leaks opens from Learn and filters by risk level', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+  testWidgets(
+    'Causes of Gas Leaks opens from Learn and filters by risk level',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Learn'),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Learn'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    final causesTile = find.text('Causes of Gas Leaks');
-    await tester.scrollUntilVisible(
-      causesTile,
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(causesTile);
-    await tester.pumpAndSettle();
-    await tester.tap(causesTile);
-    await tester.pumpAndSettle();
+      final causesTile = find.text('Causes of Gas Leaks');
+      await tester.scrollUntilVisible(
+        causesTile,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(causesTile);
+      await tester.pumpAndSettle();
+      await tester.tap(causesTile);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Understand Leak Risks'), findsOneWidget);
-    expect(find.text('8 causes'), findsOneWidget);
+      expect(find.text('Understand Leak Risks'), findsOneWidget);
+      expect(find.text('8 causes'), findsOneWidget);
 
-    final highChip = find.widgetWithText(ChoiceChip, 'High Risk');
-    await tester.ensureVisible(highChip);
-    await tester.pumpAndSettle();
-    await tester.tap(highChip);
-    await tester.pumpAndSettle();
+      final highChip = find.widgetWithText(ChoiceChip, 'High Risk');
+      await tester.ensureVisible(highChip);
+      await tester.pumpAndSettle();
+      await tester.tap(highChip);
+      await tester.pumpAndSettle();
 
-    expect(find.text('5 causes'), findsOneWidget);
-    expect(find.text('Worn or Cracked Gas Hose'), findsOneWidget);
-  });
+      expect(find.text('5 causes'), findsOneWidget);
+      expect(find.text('Worn or Cracked Gas Hose'), findsOneWidget);
+    },
+  );
 
   test('Gas leak causes catalog has complete warnings and prevention tips', () {
     expect(kGasLeakCauses.length, 8);
@@ -556,7 +634,9 @@ void main() {
     );
   });
 
-  testWidgets('Warning Signs opens from Learn with illustrations and filters', (tester) async {
+  testWidgets('Warning Signs opens from Learn with illustrations and filters', (
+    tester,
+  ) async {
     await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
     await tester.tap(
@@ -603,75 +683,77 @@ void main() {
     }
   });
 
-  testWidgets('Prevention Guide checks off tips, filters categories, and resets', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+  testWidgets(
+    'Prevention Guide checks off tips, filters categories, and resets',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Learn'),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Learn'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    final guideTile = find.text('Prevention Guide');
-    await tester.scrollUntilVisible(
-      guideTile,
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(guideTile);
-    await tester.pumpAndSettle();
-    await tester.tap(guideTile);
-    await tester.pumpAndSettle();
+      final guideTile = find.text('Prevention Guide');
+      await tester.scrollUntilVisible(
+        guideTile,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(guideTile);
+      await tester.pumpAndSettle();
+      await tester.tap(guideTile);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Prevent Leaks First'), findsOneWidget);
-    expect(find.text('0 of 12 done'), findsOneWidget);
+      expect(find.text('Prevent Leaks First'), findsOneWidget);
+      expect(find.text('0 of 12 done'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).first;
-    final firstTip = find.text('Turn off the regulator at night');
-    await tester.scrollUntilVisible(firstTip, 200, scrollable: scrollable);
-    await tester.ensureVisible(firstTip);
-    await tester.pumpAndSettle();
-    await tester.tap(firstTip);
-    await tester.pumpAndSettle();
+      final scrollable = find.byType(Scrollable).first;
+      final firstTip = find.text('Turn off the regulator at night');
+      await tester.scrollUntilVisible(firstTip, 200, scrollable: scrollable);
+      await tester.ensureVisible(firstTip);
+      await tester.pumpAndSettle();
+      await tester.tap(firstTip);
+      await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('1 of 12 done'),
-      -200,
-      scrollable: scrollable,
-    );
-    expect(find.text('1 of 12 done'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('1 of 12 done'),
+        -200,
+        scrollable: scrollable,
+      );
+      expect(find.text('1 of 12 done'), findsOneWidget);
 
-    final dailyChip = find.widgetWithText(ChoiceChip, 'Daily Habits');
-    await tester.scrollUntilVisible(dailyChip, 200, scrollable: scrollable);
-    await tester.ensureVisible(dailyChip);
-    await tester.pumpAndSettle();
-    await tester.tap(dailyChip);
-    await tester.pumpAndSettle();
-    expect(find.text('3 tips'), findsOneWidget);
+      final dailyChip = find.widgetWithText(ChoiceChip, 'Daily Habits');
+      await tester.scrollUntilVisible(dailyChip, 200, scrollable: scrollable);
+      await tester.ensureVisible(dailyChip);
+      await tester.pumpAndSettle();
+      await tester.tap(dailyChip);
+      await tester.pumpAndSettle();
+      expect(find.text('3 tips'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Reset checklist'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('0 of 12 done'),
-      -200,
-      scrollable: scrollable,
-    );
-    expect(find.text('0 of 12 done'), findsOneWidget);
-  });
+      await tester.tap(find.byTooltip('Reset checklist'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('0 of 12 done'),
+        -200,
+        scrollable: scrollable,
+      );
+      expect(find.text('0 of 12 done'), findsOneWidget);
+    },
+  );
 
   test('Prevention tips catalog covers all four categories evenly', () {
     expect(kPreventionTips.length, 12);
     for (final category in PreventionCategory.values) {
-      expect(
-        kPreventionTips.where((t) => t.category == category).length,
-        3,
-      );
+      expect(kPreventionTips.where((t) => t.category == category).length, 3);
     }
   });
 
-  testWidgets('Myth vs Reality reveals facts, scores guesses, and resets', (tester) async {
+  testWidgets('Myth vs Reality reveals facts, scores guesses, and resets', (
+    tester,
+  ) async {
     await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
     await tester.tap(
@@ -740,73 +822,80 @@ void main() {
     }
   });
 
-  testWidgets('Learning Modules filters, plays lessons, checks answers, and tracks progress', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+  testWidgets(
+    'Learning Modules filters, plays lessons, checks answers, and tracks progress',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Learn'),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Learn'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    final modulesTile = find.text('Learning Modules');
-    await tester.scrollUntilVisible(
-      modulesTile,
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(modulesTile);
-    await tester.pumpAndSettle();
-    await tester.tap(modulesTile);
-    await tester.pumpAndSettle();
+      final modulesTile = find.text('Learning Modules');
+      await tester.scrollUntilVisible(
+        modulesTile,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(modulesTile);
+      await tester.pumpAndSettle();
+      await tester.tap(modulesTile);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Short Interactive Courses'), findsOneWidget);
-    expect(find.text('0 of 12 lessons completed'), findsOneWidget);
+      expect(find.text('Short Interactive Courses'), findsOneWidget);
+      expect(find.text('0 of 12 lessons completed'), findsOneWidget);
 
-    final beginnerChip = find.widgetWithText(ChoiceChip, 'Beginner');
-    await tester.ensureVisible(beginnerChip);
-    await tester.pumpAndSettle();
-    await tester.tap(beginnerChip);
-    await tester.pumpAndSettle();
-    expect(find.text('1 module'), findsOneWidget);
+      final beginnerChip = find.widgetWithText(ChoiceChip, 'Beginner');
+      await tester.ensureVisible(beginnerChip);
+      await tester.pumpAndSettle();
+      await tester.tap(beginnerChip);
+      await tester.pumpAndSettle();
+      expect(find.text('1 module'), findsOneWidget);
 
-    final moduleCard = find.text('Gas Basics & Properties');
-    await tester.ensureVisible(moduleCard);
-    await tester.pumpAndSettle();
-    await tester.tap(moduleCard);
-    await tester.pumpAndSettle();
+      final moduleCard = find.text('Gas Basics & Properties');
+      await tester.ensureVisible(moduleCard);
+      await tester.pumpAndSettle();
+      await tester.tap(moduleCard);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Lesson 1 of 3'), findsOneWidget);
-    expect(find.text('LPG vs PNG Supply'), findsOneWidget);
+      expect(find.text('Lesson 1 of 3'), findsOneWidget);
+      expect(find.text('LPG vs PNG Supply'), findsOneWidget);
 
-    final playerScroll = find.byType(Scrollable).first;
-    final answerOption = find.text('Underground metered pipelines');
-    await tester.scrollUntilVisible(answerOption, 250, scrollable: playerScroll);
-    await tester.ensureVisible(answerOption);
-    await tester.pumpAndSettle();
-    await tester.tap(answerOption);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Correct!'), findsOneWidget);
+      final playerScroll = find.byType(Scrollable).first;
+      final answerOption = find.text('Underground metered pipelines');
+      await tester.scrollUntilVisible(
+        answerOption,
+        250,
+        scrollable: playerScroll,
+      );
+      await tester.ensureVisible(answerOption);
+      await tester.pumpAndSettle();
+      await tester.tap(answerOption);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Correct!'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Next Lesson'));
-    await tester.pumpAndSettle();
-    expect(find.text('Lesson 2 of 3'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Next Lesson'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lesson 2 of 3'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Next Lesson'));
-    await tester.pumpAndSettle();
-    expect(find.text('Lesson 3 of 3'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Next Lesson'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lesson 3 of 3'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Finish Module'));
-    await tester.pumpAndSettle();
-    expect(find.text('Module Completed!'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Finish Module'));
+      await tester.pumpAndSettle();
+      expect(find.text('Module Completed!'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Back to Modules'));
-    await tester.pumpAndSettle();
-    expect(find.text('3 of 12 lessons completed'), findsOneWidget);
-    expect(find.text('Completed'), findsOneWidget);
-  });
+      await tester.tap(find.widgetWithText(FilledButton, 'Back to Modules'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 of 12 lessons completed'), findsOneWidget);
+      expect(find.text('Completed'), findsOneWidget);
+    },
+  );
 
   test('Learning modules catalog has valid lessons and quick checks', () {
     expect(kLearningModules.length, 4);
@@ -818,68 +907,78 @@ void main() {
         expect(lesson.body, isNotEmpty);
         expect(lesson.keyPoint, isNotEmpty);
         expect(lesson.options.length, greaterThanOrEqualTo(2));
-        expect(lesson.correctIndex, inInclusiveRange(0, lesson.options.length - 1));
+        expect(
+          lesson.correctIndex,
+          inInclusiveRange(0, lesson.options.length - 1),
+        );
       }
     }
   });
 
-  testWidgets('Special Awareness switches audiences, toggles large text, and checks readiness', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+  testWidgets(
+    'Special Awareness switches audiences, toggles large text, and checks readiness',
+    (tester) async {
+      await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Learn'),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Learn'),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    final specialTile = find.text('Special Awareness');
-    await tester.scrollUntilVisible(
-      specialTile,
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(specialTile);
-    await tester.pumpAndSettle();
-    await tester.tap(specialTile);
-    await tester.pumpAndSettle();
+      final specialTile = find.text('Special Awareness');
+      await tester.scrollUntilVisible(
+        specialTile,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(specialTile);
+      await tester.pumpAndSettle();
+      await tester.tap(specialTile);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Gas Safety for Kids'), findsOneWidget);
+      expect(find.text('Gas Safety for Kids'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Large text size'));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Standard text size'), findsOneWidget);
+      await tester.tap(find.byTooltip('Large text size'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Standard text size'), findsOneWidget);
 
-    final elderlyChip = find.widgetWithText(ChoiceChip, 'Elderly');
-    await tester.ensureVisible(elderlyChip);
-    await tester.pumpAndSettle();
-    await tester.tap(elderlyChip);
-    await tester.pumpAndSettle();
-    expect(find.text('Safe & Simple Kitchen Guide'), findsOneWidget);
+      final elderlyChip = find.widgetWithText(ChoiceChip, 'Elderly');
+      await tester.ensureVisible(elderlyChip);
+      await tester.pumpAndSettle();
+      await tester.tap(elderlyChip);
+      await tester.pumpAndSettle();
+      expect(find.text('Safe & Simple Kitchen Guide'), findsOneWidget);
 
-    final workplaceChip = find.widgetWithText(ChoiceChip, 'Workplaces');
-    await tester.ensureVisible(workplaceChip);
-    await tester.pumpAndSettle();
-    await tester.tap(workplaceChip);
-    await tester.pumpAndSettle();
-    expect(find.text('Workplace & Commercial Safety'), findsOneWidget);
+      final workplaceChip = find.widgetWithText(ChoiceChip, 'Workplaces');
+      await tester.ensureVisible(workplaceChip);
+      await tester.pumpAndSettle();
+      await tester.tap(workplaceChip);
+      await tester.pumpAndSettle();
+      expect(find.text('Workplace & Commercial Safety'), findsOneWidget);
 
-    final readinessItem = find.text('Main shut-off valve is clearly labeled and unobstructed.');
-    await tester.scrollUntilVisible(
-      readinessItem,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(readinessItem);
-    await tester.pumpAndSettle();
-    await tester.tap(readinessItem);
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<CheckboxListTile>(find.byType(CheckboxListTile).first).value,
-      isTrue,
-    );
-  });
+      final readinessItem = find.text(
+        'Main shut-off valve is clearly labeled and unobstructed.',
+      );
+      await tester.scrollUntilVisible(
+        readinessItem,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(readinessItem);
+      await tester.pumpAndSettle();
+      await tester.tap(readinessItem);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<CheckboxListTile>(find.byType(CheckboxListTile).first)
+            .value,
+        isTrue,
+      );
+    },
+  );
 
   test('Special awareness guides cover children, elderly, and workplaces', () {
     expect(kAudienceSafetyGuides.length, 3);
@@ -894,88 +993,215 @@ void main() {
     }
   });
 
-  testWidgets('Emergency Guide opens from Safety Center, tracks steps, and shows helplines', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+  testWidgets(
+    'Emergency Guide opens from Safety Center, tracks steps, and shows helplines',
+    (tester) async {
+      await tester.pumpWidget(
+        const GasGuardApp(initialRoute: AppRoutes.safety),
+      );
 
-    expect(find.text('Emergency Leak Guide'), findsOneWidget);
-    await tester.tap(find.text('Emergency Leak Guide'));
-    await tester.pumpAndSettle();
+      expect(find.text('Emergency Leak Guide'), findsOneWidget);
+      await tester.tap(find.text('Emergency Leak Guide'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Suspected Gas Leak?'), findsOneWidget);
-    expect(find.text('0 of 6 done'), findsOneWidget);
+      expect(find.text('Suspected Gas Leak?'), findsOneWidget);
+      expect(find.text('0 of 6 done'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).first;
-    final firstStep = find.text('Extinguish Open Flames');
-    await tester.scrollUntilVisible(firstStep, 200, scrollable: scrollable);
-    await tester.ensureVisible(firstStep);
-    await tester.pumpAndSettle();
-    await tester.tap(firstStep);
-    await tester.pumpAndSettle();
+      final scrollable = find.byType(Scrollable).first;
+      final firstStep = find.text('Extinguish Open Flames');
+      await tester.scrollUntilVisible(firstStep, 200, scrollable: scrollable);
+      await tester.ensureVisible(firstStep);
+      await tester.pumpAndSettle();
+      await tester.tap(firstStep);
+      await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('1 of 6 done'),
-      -200,
-      scrollable: scrollable,
-    );
-    expect(find.text('1 of 6 done'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('1 of 6 done'),
+        -200,
+        scrollable: scrollable,
+      );
+      expect(find.text('1 of 6 done'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Never Do These'),
-      300,
-      scrollable: scrollable,
-    );
-    expect(find.text('Never Do These'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Never Do These'),
+        300,
+        scrollable: scrollable,
+      );
+      expect(find.text('Never Do These'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Emergency Helplines'),
-      300,
-      scrollable: scrollable,
-    );
-    expect(find.text('1906'), findsOneWidget);
-    expect(find.text('112'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Emergency Helplines'),
+        300,
+        scrollable: scrollable,
+      );
+      expect(find.text('1906'), findsOneWidget);
+      expect(find.text('112'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Reset checklist'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('0 of 6 done'),
-      -300,
-      scrollable: scrollable,
-    );
-    expect(find.text('0 of 6 done'), findsOneWidget);
-  });
+      await tester.tap(find.byTooltip('Reset checklist'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('0 of 6 done'),
+        -300,
+        scrollable: scrollable,
+      );
+      expect(find.text('0 of 6 done'), findsOneWidget);
+    },
+  );
 
-  testWidgets('Offline handbook opens from Safety Center with bundled essentials', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+  testWidgets(
+    'Offline handbook opens from Safety Center with bundled essentials',
+    (tester) async {
+      await tester.pumpWidget(
+        const GasGuardApp(initialRoute: AppRoutes.safety),
+      );
 
-    final handbookTile = find.text('Offline Safety Handbook');
-    expect(handbookTile, findsOneWidget);
-    await tester.tap(handbookTile);
-    await tester.pumpAndSettle();
+      final handbookTile = find.text('Offline Safety Handbook');
+      expect(handbookTile, findsOneWidget);
+      await tester.tap(handbookTile);
+      await tester.pumpAndSettle();
 
-    expect(find.text('Available offline'), findsOneWidget);
-    expect(
-      find.text(
-        'This guidance is included in GasGuard. No connection or download is needed.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Extinguish Open Flames'), findsOneWidget);
+      expect(find.text('Available offline'), findsOneWidget);
+      expect(
+        find.text(
+          'This guidance is included in GasGuard. No connection or download is needed.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'If you smell gas, hear hissing, or feel unwell, leave for fresh air '
+          'immediately. Do not delay your exit to finish these steps.',
+        ),
+        findsOneWidget,
+      );
 
-    final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(
-      find.text('Emergency Numbers'),
-      300,
-      scrollable: scrollable,
-    );
-    expect(find.text('1906'), findsOneWidget);
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Suspected Leak: What to Do'),
+        300,
+        scrollable: scrollable,
+      );
+      expect(find.text('Suspected Leak: What to Do'), findsOneWidget);
+      for (final step in kEmergencySteps) {
+        await tester.scrollUntilVisible(
+          find.text(step.title),
+          200,
+          scrollable: scrollable,
+        );
+        expect(find.text(step.title), findsOneWidget);
+        expect(
+          find.text('${step.shortAction}\n${step.detail}'),
+          findsOneWidget,
+        );
+      }
 
-    await tester.scrollUntilVisible(
-      find.text('Everyday Prevention'),
-      300,
-      scrollable: scrollable,
-    );
-    expect(find.text('Turn off the regulator at night'), findsOneWidget);
-  });
+      await tester.scrollUntilVisible(
+        find.text('Never Do These'),
+        300,
+        scrollable: scrollable,
+      );
+      expect(find.text('Never Do These'), findsOneWidget);
+      for (final dont in kEmergencyDonts) {
+        await tester.scrollUntilVisible(
+          find.text(dont),
+          200,
+          scrollable: scrollable,
+        );
+        expect(find.text(dont), findsOneWidget);
+      }
+
+      await tester.scrollUntilVisible(
+        find.text('Emergency Numbers'),
+        300,
+        scrollable: scrollable,
+      );
+      expect(find.text('Emergency Numbers'), findsOneWidget);
+      for (final helpline in kEmergencyHelplines) {
+        await tester.scrollUntilVisible(
+          find.text(helpline.label),
+          200,
+          scrollable: scrollable,
+        );
+        expect(find.text(helpline.label), findsOneWidget);
+        expect(find.text(helpline.number), findsOneWidget);
+        expect(find.text(helpline.note), findsOneWidget);
+      }
+      await tester.scrollUntilVisible(
+        find.text(
+          'These numbers are listed for India; confirm emergency contacts for your area.',
+        ),
+        200,
+        scrollable: scrollable,
+      );
+      expect(
+        find.text(
+          'These numbers are listed for India; confirm emergency contacts for your area.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.scrollUntilVisible(
+        find.text('Everyday Prevention'),
+        300,
+        scrollable: scrollable,
+      );
+      expect(find.text('Everyday Prevention'), findsOneWidget);
+      for (final category in PreventionCategory.values) {
+        await tester.scrollUntilVisible(
+          find.text(category.label),
+          200,
+          scrollable: scrollable,
+        );
+        expect(find.text(category.label), findsOneWidget);
+        for (final tip in kPreventionTips.where(
+          (tip) => tip.category == category,
+        )) {
+          await tester.scrollUntilVisible(
+            find.text(tip.title),
+            200,
+            scrollable: scrollable,
+          );
+          expect(find.text(tip.title), findsOneWidget);
+          expect(find.text(tip.description), findsOneWidget);
+        }
+      }
+
+      await tester.scrollUntilVisible(
+        find.text('Before Using Gas Again'),
+        300,
+        scrollable: scrollable,
+      );
+      expect(find.text('Before Using Gas Again'), findsOneWidget);
+      for (final item in kRecoveryChecklist) {
+        await tester.scrollUntilVisible(
+          find.text(item),
+          200,
+          scrollable: scrollable,
+        );
+        expect(find.text(item), findsOneWidget);
+      }
+
+      final interactiveGuide = find.text('Open Interactive Emergency Guide');
+      await tester.scrollUntilVisible(
+        interactiveGuide,
+        200,
+        scrollable: scrollable,
+      );
+      await tester.ensureVisible(interactiveGuide);
+      await tester.pumpAndSettle();
+      await tester.tap(interactiveGuide);
+      await tester.pumpAndSettle();
+      expect(find.text('Suspected Gas Leak?'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Offline Safety Handbook'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Safety Center'), findsWidgets);
+    },
+  );
 
   test('Emergency guide catalog has ordered steps, donts, and helplines', () {
     expect(kEmergencySteps.length, 6);
@@ -989,32 +1215,37 @@ void main() {
     expect(kRecoveryChecklist, isNotEmpty);
   });
 
-  testWidgets("Emergency Do's & Don'ts opens from Safety Center and filters rules", (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+  testWidgets(
+    "Emergency Do's & Don'ts opens from Safety Center and filters rules",
+    (tester) async {
+      await tester.pumpWidget(
+        const GasGuardApp(initialRoute: AppRoutes.safety),
+      );
 
-    expect(find.text("Emergency Do's & Don'ts"), findsOneWidget);
-    await tester.tap(find.text("Emergency Do's & Don'ts"));
-    await tester.pumpAndSettle();
+      expect(find.text("Emergency Do's & Don'ts"), findsOneWidget);
+      await tester.tap(find.text("Emergency Do's & Don'ts"));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Quick Safety Reference'), findsOneWidget);
-    expect(find.text('12 rules'), findsOneWidget);
+      expect(find.text('Quick Safety Reference'), findsOneWidget);
+      expect(find.text('12 rules'), findsOneWidget);
 
-    final dosChip = find.widgetWithText(ChoiceChip, "DO's");
-    await tester.ensureVisible(dosChip);
-    await tester.pumpAndSettle();
-    await tester.tap(dosChip);
-    await tester.pumpAndSettle();
-    expect(find.text("Critical DO's"), findsOneWidget);
-    expect(find.text('6 rules'), findsOneWidget);
+      final dosChip = find.widgetWithText(ChoiceChip, "DO's");
+      await tester.ensureVisible(dosChip);
+      await tester.pumpAndSettle();
+      await tester.tap(dosChip);
+      await tester.pumpAndSettle();
+      expect(find.text("Critical DO's"), findsOneWidget);
+      expect(find.text('6 rules'), findsOneWidget);
 
-    final dontsChip = find.widgetWithText(ChoiceChip, "DON'Ts");
-    await tester.ensureVisible(dontsChip);
-    await tester.pumpAndSettle();
-    await tester.tap(dontsChip);
-    await tester.pumpAndSettle();
-    expect(find.text("Critical DON'Ts"), findsOneWidget);
-    expect(find.text('6 rules'), findsOneWidget);
-  });
+      final dontsChip = find.widgetWithText(ChoiceChip, "DON'Ts");
+      await tester.ensureVisible(dontsChip);
+      await tester.pumpAndSettle();
+      await tester.tap(dontsChip);
+      await tester.pumpAndSettle();
+      expect(find.text("Critical DON'Ts"), findsOneWidget);
+      expect(find.text('6 rules'), findsOneWidget);
+    },
+  );
 
   test("Emergency Do's & Don'ts catalog is evenly balanced", () {
     expect(kEmergencyGuidelines.length, 12);
@@ -1026,213 +1257,238 @@ void main() {
     }
   });
 
-  testWidgets('Quick Reference opens from Safety Center and shows pocket card facts', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+  testWidgets(
+    'Quick Reference opens from Safety Center and shows pocket card facts',
+    (tester) async {
+      await tester.pumpWidget(
+        const GasGuardApp(initialRoute: AppRoutes.safety),
+      );
 
-    expect(find.text('Quick Reference Card'), findsOneWidget);
-    await tester.tap(find.text('Quick Reference Card'));
-    await tester.pumpAndSettle();
+      expect(find.text('Quick Reference Card'), findsOneWidget);
+      await tester.tap(find.text('Quick Reference Card'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('EMERGENCY POCKET CARD'), findsOneWidget);
-    expect(find.text('1906'), findsOneWidget);
-    expect(find.text('112'), findsOneWidget);
+      expect(find.text('EMERGENCY POCKET CARD'), findsOneWidget);
+      expect(find.text('1906'), findsOneWidget);
+      expect(find.text('112'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(
-      find.text('Flame Color Guide'),
-      250,
-      scrollable: scrollable,
-    );
-    expect(find.text('Flame Color Guide'), findsOneWidget);
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Flame Color Guide'),
+        250,
+        scrollable: scrollable,
+      );
+      expect(find.text('Flame Color Guide'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Key Facts at a Glance'),
-      250,
-      scrollable: scrollable,
-    );
-    expect(find.text('Key Facts at a Glance'), findsOneWidget);
-  });
+      await tester.scrollUntilVisible(
+        find.text('Key Facts at a Glance'),
+        250,
+        scrollable: scrollable,
+      );
+      expect(find.text('Key Facts at a Glance'), findsOneWidget);
+    },
+  );
 
-  test('Quick reference catalog has complete flame entries and shareable text', () {
-    expect(kFlameGuide.length, 3);
-    expect(kFlameGuide.where((e) => e.isSafe).length, 1);
-    expect(kQuickSafetyFacts.length, 4);
-    expect(kPocketReferenceText, contains('1906'));
-    expect(kPocketReferenceText, contains('SHUT'));
-  });
+  test(
+    'Quick reference catalog has complete flame entries and shareable text',
+    () {
+      expect(kFlameGuide.length, 3);
+      expect(kFlameGuide.where((e) => e.isSafe).length, 1);
+      expect(kQuickSafetyFacts.length, 4);
+      expect(kPocketReferenceText, contains('1906'));
+      expect(kPocketReferenceText, contains('SHUT'));
+    },
+  );
 
-  testWidgets('Emergency Contacts searches, filters, adds, and deletes local contacts', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+  testWidgets(
+    'Emergency Contacts searches, filters, adds, and deletes local contacts',
+    (tester) async {
+      await tester.pumpWidget(
+        const GasGuardApp(initialRoute: AppRoutes.safety),
+      );
 
-    expect(find.text('Emergency Contacts'), findsOneWidget);
-    await tester.tap(find.text('Emergency Contacts'));
-    await tester.pumpAndSettle();
+      expect(find.text('Emergency Contacts'), findsOneWidget);
+      await tester.tap(find.text('Emergency Contacts'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Verified Helplines'), findsOneWidget);
-    expect(find.text('8 contacts'), findsOneWidget);
+      expect(find.text('Verified Helplines'), findsOneWidget);
+      expect(find.text('8 contacts'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).first;
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Gas Providers'));
-    await tester.pumpAndSettle();
-    expect(find.text('3 contacts'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Bharatgas (BPCL) SmartLine'),
-      200,
-      scrollable: scrollable,
-    );
-    expect(find.text('Bharatgas (BPCL) SmartLine'), findsOneWidget);
+      final scrollable = find.byType(Scrollable).first;
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Gas Providers'));
+      await tester.pumpAndSettle();
+      expect(find.text('3 contacts'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Bharatgas (BPCL) SmartLine'),
+        200,
+        scrollable: scrollable,
+      );
+      expect(find.text('Bharatgas (BPCL) SmartLine'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.widgetWithText(ChoiceChip, 'All'),
-      -200,
-      scrollable: scrollable,
-    );
-    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
-    await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.widgetWithText(ChoiceChip, 'All'),
+        -200,
+        scrollable: scrollable,
+      );
+      await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Add local contact'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Contact Name'),
-      'City PNG Helpline',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Phone Number'),
-      '1800-111-222',
-    );
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Add local contact'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Contact Name'),
+        'City PNG Helpline',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Phone Number'),
+        '1800-111-222',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('9 contacts'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('City PNG Helpline'),
-      200,
-      scrollable: scrollable,
-    );
-    expect(find.text('City PNG Helpline'), findsOneWidget);
+      expect(find.text('9 contacts'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('City PNG Helpline'),
+        200,
+        scrollable: scrollable,
+      );
+      expect(find.text('City PNG Helpline'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.byType(TextField),
-      -200,
-      scrollable: scrollable,
-    );
-    await tester.enterText(find.byType(TextField), 'City PNG');
-    await tester.pumpAndSettle();
-    expect(find.text('1 contact'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        -200,
+        scrollable: scrollable,
+      );
+      await tester.enterText(find.byType(TextField), 'City PNG');
+      await tester.pumpAndSettle();
+      expect(find.text('1 contact'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.byTooltip('Delete contact'),
-      200,
-      scrollable: scrollable,
-    );
-    await tester.tap(find.byTooltip('Delete contact'));
-    await tester.pumpAndSettle();
-    expect(find.text('No Matching Contacts'), findsOneWidget);
-  });
+      await tester.scrollUntilVisible(
+        find.byTooltip('Delete contact'),
+        200,
+        scrollable: scrollable,
+      );
+      await tester.tap(find.byTooltip('Delete contact'));
+      await tester.pumpAndSettle();
+      expect(find.text('No Matching Contacts'), findsOneWidget);
+    },
+  );
 
-  test('Verified emergency contacts catalog contains services and gas providers', () {
-    expect(kVerifiedEmergencyContacts.length, 8);
-    expect(
-      kVerifiedEmergencyContacts
-          .where((c) => c.category == ContactCategory.emergencyService)
-          .length,
-      5,
-    );
-    expect(
-      kVerifiedEmergencyContacts
-          .where((c) => c.category == ContactCategory.gasProvider)
-          .length,
-      3,
-    );
-    expect(kVerifiedEmergencyContacts.every((c) => c.isVerified), isTrue);
-    expect(kVerifiedEmergencyContacts.first.matchesQuery('1906'), isTrue);
-  });
+  test(
+    'Verified emergency contacts catalog contains services and gas providers',
+    () {
+      expect(kVerifiedEmergencyContacts.length, 8);
+      expect(
+        kVerifiedEmergencyContacts
+            .where((c) => c.category == ContactCategory.emergencyService)
+            .length,
+        5,
+      );
+      expect(
+        kVerifiedEmergencyContacts
+            .where((c) => c.category == ContactCategory.gasProvider)
+            .length,
+        3,
+      );
+      expect(kVerifiedEmergencyContacts.every((c) => c.isVerified), isTrue);
+      expect(kVerifiedEmergencyContacts.first.matchesQuery('1906'), isTrue);
+    },
+  );
 
-  testWidgets('Accessibility Mode shows oversized steps and switches to emergency numbers', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+  testWidgets(
+    'Accessibility Mode shows oversized steps and switches to emergency numbers',
+    (tester) async {
+      await tester.pumpWidget(
+        const GasGuardApp(initialRoute: AppRoutes.safety),
+      );
 
-    expect(find.text('Accessibility Mode'), findsOneWidget);
-    await tester.tap(find.text('Accessibility Mode'));
-    await tester.pumpAndSettle();
+      expect(find.text('Accessibility Mode'), findsOneWidget);
+      await tester.tap(find.text('Accessibility Mode'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('SIMPLE EMERGENCY MODE'), findsOneWidget);
-    expect(find.text('1. TURN OFF GAS'), findsOneWidget);
-    expect(find.text('2. OPEN WINDOWS'), findsOneWidget);
+      expect(find.text('SIMPLE EMERGENCY MODE'), findsOneWidget);
+      expect(find.text('1. TURN OFF GAS'), findsOneWidget);
+      expect(find.text('2. OPEN WINDOWS'), findsOneWidget);
 
-    await tester.tap(find.text('CALL HELP'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('CALL HELP'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('1906'), findsOneWidget);
-    expect(find.text('112'), findsOneWidget);
+      expect(find.text('1906'), findsOneWidget);
+      expect(find.text('112'), findsOneWidget);
 
-    await tester.tap(find.text('EXIT'));
-    await tester.pumpAndSettle();
-    expect(find.text('SIMPLE EMERGENCY MODE'), findsNothing);
-  });
+      await tester.tap(find.text('EXIT'));
+      await tester.pumpAndSettle();
+      expect(find.text('SIMPLE EMERGENCY MODE'), findsNothing);
+    },
+  );
 
-  testWidgets('Household Safety Checklist checks items, filters rooms, adds custom item, and saves audit', (tester) async {
-    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+  testWidgets(
+    'Household Safety Checklist checks items, filters rooms, adds custom item, and saves audit',
+    (tester) async {
+      await tester.pumpWidget(
+        const GasGuardApp(initialRoute: AppRoutes.safety),
+      );
 
-    expect(find.text('Household Safety Checklist'), findsOneWidget);
-    await tester.tap(find.text('Household Safety Checklist'));
-    await tester.pumpAndSettle();
+      expect(find.text('Household Safety Checklist'), findsOneWidget);
+      await tester.tap(find.text('Household Safety Checklist'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Household Safety Audit'), findsOneWidget);
-    expect(find.text('0 of 12 checked'), findsOneWidget);
+      expect(find.text('Household Safety Audit'), findsOneWidget);
+      expect(find.text('0 of 12 checked'), findsOneWidget);
 
-    final scrollable = find.byType(Scrollable).first;
-    final firstItem = find.text('All burners show a steady blue flame');
-    await tester.scrollUntilVisible(firstItem, 200, scrollable: scrollable);
-    await tester.ensureVisible(firstItem);
-    await tester.pumpAndSettle();
-    await tester.tap(firstItem);
-    await tester.pumpAndSettle();
+      final scrollable = find.byType(Scrollable).first;
+      final firstItem = find.text('All burners show a steady blue flame');
+      await tester.scrollUntilVisible(firstItem, 200, scrollable: scrollable);
+      await tester.ensureVisible(firstItem);
+      await tester.pumpAndSettle();
+      await tester.tap(firstItem);
+      await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('1 of 12 checked'),
-      -200,
-      scrollable: scrollable,
-    );
-    expect(find.text('1 of 12 checked'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('1 of 12 checked'),
+        -200,
+        scrollable: scrollable,
+      );
+      expect(find.text('1 of 12 checked'), findsOneWidget);
 
-    final kitchenChip = find.widgetWithText(ChoiceChip, 'Kitchen');
-    await tester.ensureVisible(kitchenChip);
-    await tester.pumpAndSettle();
-    await tester.tap(kitchenChip);
-    await tester.pumpAndSettle();
-    expect(find.text('3 items'), findsOneWidget);
+      final kitchenChip = find.widgetWithText(ChoiceChip, 'Kitchen');
+      await tester.ensureVisible(kitchenChip);
+      await tester.pumpAndSettle();
+      await tester.tap(kitchenChip);
+      await tester.pumpAndSettle();
+      expect(find.text('3 items'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Add checklist item'));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Check Item'),
-      'Check gas detector battery',
-    );
-    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
-    await tester.pumpAndSettle();
-    expect(find.text('4 items'), findsOneWidget);
+      await tester.tap(find.byTooltip('Add checklist item'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Check Item'),
+        'Check gas detector battery',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+      expect(find.text('4 items'), findsOneWidget);
 
-    final saveAudit = find.widgetWithText(
-      FilledButton,
-      'Save Audit Progress (8%)',
-    );
-    await tester.scrollUntilVisible(saveAudit, 250, scrollable: scrollable);
-    await tester.ensureVisible(saveAudit);
-    await tester.pumpAndSettle();
-    final saveAuditButton = tester.widget<FilledButton>(saveAudit);
-    saveAuditButton.onPressed?.call();
-    await tester.pump();
-    expect(find.text('Household safety audit saved.'), findsOneWidget);
+      final saveAudit = find.widgetWithText(
+        FilledButton,
+        'Save Audit Progress (8%)',
+      );
+      await tester.scrollUntilVisible(saveAudit, 250, scrollable: scrollable);
+      await tester.ensureVisible(saveAudit);
+      await tester.pumpAndSettle();
+      await tester.tap(saveAudit);
+      await tester.pumpAndSettle();
+      expect(find.text('Household safety audit saved.'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Reset checklist'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('0 of 13 checked'),
-      -300,
-      scrollable: scrollable,
-    );
-    expect(find.text('0 of 13 checked'), findsOneWidget);
-  });
+      await tester.tap(find.byTooltip('Reset checklist'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('0 of 13 checked'),
+        -300,
+        scrollable: scrollable,
+      );
+      expect(find.text('0 of 13 checked'), findsOneWidget);
+    },
+  );
 
   test('Household safety checklist covers all four rooms evenly', () {
     expect(kDefaultHouseholdChecklist.length, 12);

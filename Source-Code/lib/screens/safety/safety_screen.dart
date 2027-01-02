@@ -75,6 +75,23 @@ class SafetyScreen extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(
+                  Icons.offline_bolt_outlined,
+                  color: AppColors.teal,
+                ),
+                title: const Text(
+                  'Offline Safety Handbook',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text(
+                  'Essential emergency and prevention guidance without internet',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.offlineHandbook),
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(
                   Icons.checklist_rounded,
                   color: AppColors.teal,
                 ),
