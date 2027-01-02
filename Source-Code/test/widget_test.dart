@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gasguard/app.dart';
 import 'package:gasguard/core/constants/app_constants.dart';
+import 'package:gasguard/models/app_language.dart';
 import 'package:gasguard/models/audience_safety_guide.dart';
 import 'package:gasguard/models/emergency_contact.dart';
 import 'package:gasguard/models/emergency_dos_donts.dart';
@@ -1680,5 +1681,18 @@ void main() {
 
     expect(find.text('0 saved'), findsOneWidget);
     expect(find.text('No Bookmarks Yet'), findsOneWidget);
+  });
+
+  test('Supported languages are sorted alphabetically and localize strings', () {
+    final names = kSupportedLanguages.map((lang) => lang.name).toList();
+    final sorted = [...names]..sort();
+    expect(names, sorted);
+    expect(names, containsAll(['English', 'Tamil', 'Hindi', 'Malayalam', 'Kannada']));
+
+    expect(const AppStrings('en').home, 'Home');
+    expect(const AppStrings('ta').home, 'முகப்பு');
+    expect(const AppStrings('hi').home, 'होम');
+    expect(const AppStrings('ml').home, 'ഹോം');
+    expect(const AppStrings('kn').home, 'ಹೋಮ್');
   });
 }

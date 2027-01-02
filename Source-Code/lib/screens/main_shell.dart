@@ -31,6 +31,13 @@ class MainShell extends StatelessWidget {
       listenable: appState,
       builder: (context, _) {
         final selectedIndex = appState.selectedTabIndex.clamp(0, 3);
+        final strings = appState.strings;
+        final titles = [
+          AppConstants.appName,
+          strings.learn,
+          strings.quiz,
+          strings.profile,
+        ];
         final pages = <Widget>[
           DashboardScreen(
             onNavigateTab: appState.setSelectedTabIndex,
@@ -45,7 +52,7 @@ class MainShell extends StatelessWidget {
           appBar: AppBar(
             title: selectedIndex == 0
                 ? const GasGuardLogoWordmark(onDark: true)
-                : Text(_titles[selectedIndex]),
+                : Text(titles[selectedIndex]),
             actions: [
               IconButton(
                 tooltip: 'Usage History',
@@ -54,7 +61,7 @@ class MainShell extends StatelessWidget {
                     Navigator.of(context).pushNamed(AppRoutes.usageHistory),
               ),
               IconButton(
-                tooltip: 'Settings',
+                tooltip: strings.settings,
                 icon: const Icon(Icons.settings_outlined),
                 onPressed: () =>
                     Navigator.of(context).pushNamed(AppRoutes.settings),
@@ -70,26 +77,26 @@ class MainShell extends StatelessWidget {
           bottomNavigationBar: NavigationBar(
             selectedIndex: selectedIndex,
             onDestinationSelected: appState.setSelectedTabIndex,
-            destinations: const [
+            destinations: [
               NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: 'Home',
+                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(Icons.home),
+                label: strings.home,
               ),
               NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book),
-                label: 'Learn',
+                icon: const Icon(Icons.menu_book_outlined),
+                selectedIcon: const Icon(Icons.menu_book),
+                label: strings.learn,
               ),
               NavigationDestination(
-                icon: Icon(Icons.quiz_outlined),
-                selectedIcon: Icon(Icons.quiz),
-                label: 'Quiz',
+                icon: const Icon(Icons.quiz_outlined),
+                selectedIcon: const Icon(Icons.quiz),
+                label: strings.quiz,
               ),
               NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'Profile',
+                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(Icons.person),
+                label: strings.profile,
               ),
             ],
           ),

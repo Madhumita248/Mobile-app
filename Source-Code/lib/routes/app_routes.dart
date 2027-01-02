@@ -27,6 +27,7 @@ import '../screens/safety/offline_handbook_screen.dart';
 import '../screens/safety/safety_checklist_screen.dart';
 import '../screens/safety/safety_screen.dart';
 import '../screens/search/safety_search_screen.dart';
+import '../screens/settings/language_settings_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/usage/usage_history_screen.dart';
@@ -64,6 +65,7 @@ abstract final class AppRoutes {
   static const String safetySearch = '/safety-search';
   static const String usageHistory = '/usage-history';
   static const String settings = '/settings';
+  static const String languageSettings = '/language-settings';
 
   static Map<String, WidgetBuilder> buildRoutes(AppState appState) {
     return {
@@ -106,6 +108,7 @@ abstract final class AppRoutes {
       safetySearch: (_) => const SafetySearchScreen(),
       usageHistory: (_) => const UsageHistoryScreen(),
       settings: (_) => SettingsScreen(appState: appState),
+      languageSettings: (_) => LanguageSettingsScreen(appState: appState),
     };
   }
 }

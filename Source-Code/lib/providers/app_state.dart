@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/app_language.dart';
 import '../models/emergency_contact.dart';
 import '../models/learning_module.dart';
 import '../models/safety_checklist_item.dart';
@@ -18,6 +19,7 @@ class AppState extends ChangeNotifier {
   int _selectedTabIndex = 0;
   ThemeMode _themeMode = ThemeMode.system;
   bool _accessibilityMode = false;
+  String _languageCode = 'en';
   UserProfile _userProfile = const UserProfile(
     name: 'GasGuard Member',
     email: 'member@gasguard.local',
@@ -42,6 +44,9 @@ class AppState extends ChangeNotifier {
   int get selectedTabIndex => _selectedTabIndex;
   ThemeMode get themeMode => _themeMode;
   bool get accessibilityMode => _accessibilityMode;
+  String get languageCode => _languageCode;
+  AppLanguage get selectedLanguage => appLanguageByCode(_languageCode);
+  AppStrings get strings => AppStrings(_languageCode);
   UserProfile get userProfile => _userProfile;
   UserPreferences get userPreferences => _userPreferences;
   Set<String> get completedTopicIds => Set.unmodifiable(_completedTopicIds);
@@ -94,6 +99,13 @@ class AppState extends ChangeNotifier {
   void setAccessibilityMode(bool enabled) {
     if (_accessibilityMode == enabled) return;
     _accessibilityMode = enabled;
+    notifyListeners();
+  }
+
+  void setLanguageCode(String code) {
+    final normalized = appLanguageByCode(code).code;
+    if (_languageCode == normalized) return;
+    _languageCode = normalized;
     notifyListeners();
   }
 
