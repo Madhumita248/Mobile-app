@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/app_constants.dart';
 import '../../models/gas_safety_quiz.dart';
 import '../../theme/app_colors.dart';
+import '../../widgets/section_header.dart';
 
 /// Interactive multiple-choice runner for a [GasSafetyQuiz].
 class QuizPlayerScreen extends StatefulWidget {
@@ -24,12 +25,20 @@ class _QuizPlayerScreenState extends State<QuizPlayerScreen> {
   int? _selectedOption;
   int _score = 0;
   bool _finished = false;
+  late List<int?> _selectedAnswers;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedAnswers = List<int?>.filled(widget.quiz.questions.length, null);
+  }
 
   void _selectOption(int index) {
     if (_selectedOption != null) return;
     final question = widget.quiz.questions[_currentIndex];
     setState(() {
       _selectedOption = index;
+      _selectedAnswers[_currentIndex] = index;
       if (index == question.correctIndex) {
         _score++;
       }
@@ -54,6 +63,7 @@ class _QuizPlayerScreenState extends State<QuizPlayerScreen> {
       _selectedOption = null;
       _score = 0;
       _finished = false;
+      _selectedAnswers = List<int?>.filled(widget.quiz.questions.length, null);
     });
   }
 
@@ -71,6 +81,7 @@ class _QuizPlayerScreenState extends State<QuizPlayerScreen> {
                 quiz: widget.quiz,
                 score: _score,
                 total: total,
+                selectedAnswers: _selectedAnswers,
                 onRetake: _retake,
                 onDone: () => Navigator.of(context).pop(),
               )
@@ -294,8 +305,7 @@ class _OptionTile extends StatelessWidget {
                   label,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.textTheme.bodyLarge?.color,
-                    fontWeight:
-                        selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ),
@@ -313,6 +323,7 @@ class _QuizResultView extends StatelessWidget {
     required this.quiz,
     required this.score,
     required this.total,
+    required this.selectedAnswers,
     required this.onRetake,
     required this.onDone,
   });
@@ -320,75 +331,265 @@ class _QuizResultView extends StatelessWidget {
   final GasSafetyQuiz quiz;
   final int score;
   final int total;
+  final List<int?> selectedAnswers;
   final VoidCallback onRetake;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final percent = ((score / total) * 100).round();
     final passed = percent >= 60;
+    final incorrect = total - score;
 
-    return Padding(
-      padding: const EdgeInsets.all(AppConstants.spacingLg),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ListView(
+      padding: const EdgeInsets.all(AppConstants.spacingMd),
+      children: [
+        Card(
+          color: isDark ? AppColors.navyLight : AppColors.navy,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppConstants.radiusLg),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(AppConstants.spacingLg),
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 34,
+                  backgroundColor: (passed ? AppColors.teal : AppColors.orange)
+                      .withValues(alpha: 0.2),
+                  child: Icon(
+                    passed ? Icons.emoji_events_outlined : Icons.refresh_rounded,
+                    size: 36,
+                    color: passed ? AppColors.tealLight : AppColors.orangeLight,
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingMd),
+                const Text(
+                  'Quiz Results',
+                  style: TextStyle(
+                    color: AppColors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'You scored $score out of $total ($percent%)',
+                  style: TextStyle(
+                    color: passed ? AppColors.tealLight : AppColors.orangeLight,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingSm),
+                Text(
+                  passed
+                      ? 'Great job! Review the answers below to reinforce what you learned.'
+                      : 'Review the correct answers and explanations below, then retake the quiz.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.textSecondaryDark,
+                    fontSize: 13,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spacingMd),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _ScorePill(
+                      icon: Icons.check_circle_outline,
+                      label: '$score Correct',
+                      color: AppColors.tealLight,
+                    ),
+                    const SizedBox(width: AppConstants.spacingSm),
+                    _ScorePill(
+                      icon: Icons.cancel_outlined,
+                      label: '$incorrect Incorrect',
+                      color: const Color(0xFFF87171),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppConstants.spacingLg),
+        const SectionHeader(title: 'Answer Review & Explanations'),
+        for (int i = 0; i < quiz.questions.length; i++) ...[
+          _AnswerReviewCard(
+            index: i,
+            question: quiz.questions[i],
+            selectedIndex: selectedAnswers[i],
+          ),
+          const SizedBox(height: AppConstants.spacingSm),
+        ],
+        const SizedBox(height: AppConstants.spacingSm),
+        SizedBox(
+          height: 50,
+          child: FilledButton(
+            onPressed: onDone,
+            child: const Text('Back to Quizzes'),
+          ),
+        ),
+        const SizedBox(height: AppConstants.spacingSm),
+        SizedBox(
+          height: 48,
+          child: OutlinedButton.icon(
+            onPressed: onRetake,
+            icon: const Icon(Icons.replay_rounded),
+            label: const Text('Retake Quiz'),
+          ),
+        ),
+        const SizedBox(height: AppConstants.spacingSm),
+      ],
+    );
+  }
+}
+
+class _ScorePill extends StatelessWidget {
+  const _ScorePill({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(
-            radius: 40,
-            backgroundColor:
-                (passed ? AppColors.teal : AppColors.orange)
-                    .withValues(alpha: 0.16),
-            child: Icon(
-              passed ? Icons.emoji_events_outlined : Icons.refresh_rounded,
-              size: 42,
-              color: passed ? AppColors.teal : AppColors.orange,
-            ),
-          ),
-          const SizedBox(height: AppConstants.spacingMd),
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 6),
           Text(
-            'Quiz Completed!',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: AppConstants.spacingXs),
-          Text(
-            'You scored $score out of $total ($percent%)',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: passed ? AppColors.teal : AppColors.orange,
+            label,
+            style: const TextStyle(
+              color: AppColors.white,
+              fontSize: 12.5,
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: AppConstants.spacingSm),
-          Text(
-            passed
-                ? 'Great job! You have a strong grasp of ${quiz.title.toLowerCase()}.'
-                : 'Review the explanations and retake the quiz to boost your score.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: AppConstants.spacingLg),
-          SizedBox(
-            height: 50,
-            child: FilledButton(
-              onPressed: onDone,
-              child: const Text('Back to Quizzes'),
-            ),
-          ),
-          const SizedBox(height: AppConstants.spacingSm),
-          SizedBox(
-            height: 48,
-            child: OutlinedButton.icon(
-              onPressed: onRetake,
-              icon: const Icon(Icons.replay_rounded),
-              label: const Text('Retake Quiz'),
-            ),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+class _AnswerReviewCard extends StatelessWidget {
+  const _AnswerReviewCard({
+    required this.index,
+    required this.question,
+    required this.selectedIndex,
+  });
+
+  final int index;
+  final QuizQuestion question;
+  final int? selectedIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final isCorrect = selectedIndex == question.correctIndex;
+    final accent = isCorrect ? AppColors.teal : AppColors.danger;
+    final correctText = question.options[question.correctIndex];
+    final selectedText =
+        selectedIndex != null ? question.options[selectedIndex!] : 'No answer';
+
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppConstants.radiusMd),
+        side: BorderSide(color: accent.withValues(alpha: 0.35)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppConstants.spacingMd),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isCorrect ? Icons.check_circle : Icons.cancel,
+                  color: accent,
+                  size: 20,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Question ${index + 1}',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: accent,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  isCorrect ? 'Correct' : 'Incorrect',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: accent,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              question.question,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                height: 1.35,
+              ),
+            ),
+            if (!isCorrect) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Your answer: $selectedText',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: 4),
+            Text(
+              'Correct answer: $correctText',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppColors.teal,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppConstants.spacingSm),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.white.withValues(alpha: 0.06)
+                    : AppColors.scaffoldLight,
+                borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+              ),
+              child: Text(
+                question.explanation,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  height: 1.35,
+                  color: theme.textTheme.bodyLarge?.color,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

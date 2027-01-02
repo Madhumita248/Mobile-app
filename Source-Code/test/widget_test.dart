@@ -1560,5 +1560,36 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Correct!'), findsOneWidget);
+
+    final emergencyQuiz = kGasSafetyQuizzes.firstWhere(
+      (q) => q.id == 'quiz-emergency-response',
+    );
+    final scrollable = find.byType(Scrollable).first;
+    for (int i = 1; i < emergencyQuiz.questions.length; i++) {
+      final nextButton = find.widgetWithText(FilledButton, 'Next Question');
+      await tester.scrollUntilVisible(nextButton, 200, scrollable: scrollable);
+      await tester.tap(nextButton);
+      await tester.pumpAndSettle();
+
+      final question = emergencyQuiz.questions[i];
+      await tester.tap(find.text(question.options[question.correctIndex]));
+      await tester.pumpAndSettle();
+    }
+
+    final seeResults = find.widgetWithText(FilledButton, 'See Results');
+    await tester.scrollUntilVisible(seeResults, 200, scrollable: scrollable);
+    await tester.tap(seeResults);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Quiz Results'), findsOneWidget);
+    expect(find.text('You scored 5 out of 5 (100%)'), findsOneWidget);
+    expect(find.text('Answer Review & Explanations'), findsOneWidget);
+    expect(
+      find.textContaining(
+        emergencyQuiz.questions.first.options[emergencyQuiz.questions.first.correctIndex],
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(emergencyQuiz.questions.first.explanation), findsOneWidget);
   });
 }
