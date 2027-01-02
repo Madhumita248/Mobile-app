@@ -944,6 +944,39 @@ void main() {
     expect(find.text('0 of 6 done'), findsOneWidget);
   });
 
+  testWidgets('Offline handbook opens from Safety Center with bundled essentials', (tester) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.safety));
+
+    final handbookTile = find.text('Offline Safety Handbook');
+    expect(handbookTile, findsOneWidget);
+    await tester.tap(handbookTile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Available offline'), findsOneWidget);
+    expect(
+      find.text(
+        'This guidance is included in GasGuard. No connection or download is needed.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Extinguish Open Flames'), findsOneWidget);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Emergency Numbers'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('1906'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Everyday Prevention'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Turn off the regulator at night'), findsOneWidget);
+  });
+
   test('Emergency guide catalog has ordered steps, donts, and helplines', () {
     expect(kEmergencySteps.length, 6);
     for (int i = 0; i < kEmergencySteps.length; i++) {
