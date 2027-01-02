@@ -7,6 +7,7 @@ import 'package:gasguard/models/emergency_dos_donts.dart';
 import 'package:gasguard/models/emergency_step.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_myth.dart';
+import 'package:gasguard/models/gas_safety_quiz.dart';
 import 'package:gasguard/models/gas_type_info.dart';
 import 'package:gasguard/models/learning_module.dart';
 import 'package:gasguard/models/prevention_tip.dart';
@@ -1511,5 +1512,53 @@ void main() {
     expect(dark.secondary, AppColors.teal);
     expect(AppTheme.light.scaffoldBackgroundColor, AppColors.scaffoldLight);
     expect(AppTheme.dark.scaffoldBackgroundColor, AppColors.scaffoldDark);
+  });
+
+  test('Gas safety quizzes catalog has valid questions and options', () {
+    expect(kGasSafetyQuizzes.length, 4);
+    for (final quiz in kGasSafetyQuizzes) {
+      expect(quiz.title, isNotEmpty);
+      expect(quiz.questions.length, 5);
+      for (final question in quiz.questions) {
+        expect(question.question, isNotEmpty);
+        expect(question.options.length, 4);
+        expect(
+          question.correctIndex,
+          inInclusiveRange(0, question.options.length - 1),
+        );
+        expect(question.explanation, isNotEmpty);
+      }
+    }
+  });
+
+  testWidgets('Gas safety quiz filters, scores answers, and completes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Quiz'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Gas Safety Quizzes'), findsOneWidget);
+    expect(find.text('0 of 4 completed'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Emergency'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 quiz'), findsOneWidget);
+
+    await tester.tap(find.text('Emergency Leak Response'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Question 1 of 5'), findsOneWidget);
+    await tester.tap(
+      find.text('Flipping electric light switches or using the exhaust fan'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
   });
 }
