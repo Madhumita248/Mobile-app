@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../models/gas_safety_quiz.dart';
+import '../../models/knowledge_badge.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/section_header.dart';
 import 'quiz_player_screen.dart';
@@ -44,6 +45,34 @@ class _QuizScreenState extends State<QuizScreen> {
     );
   }
 
+  int get _totalPoints {
+    int total = 0;
+    for (final quiz in kGasSafetyQuizzes) {
+      final score = _bestScores[quiz.id];
+      if (score != null) {
+        total += calculateQuizPoints(score: score, total: quiz.questions.length);
+      }
+    }
+    return total;
+  }
+
+  bool get _hasPerfectScore {
+    for (final quiz in kGasSafetyQuizzes) {
+      if (_bestScores[quiz.id] == quiz.questions.length) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  IconData _badgeIcon(String badgeId) => switch (badgeId) {
+        'badge-first-steps' => Icons.flag_outlined,
+        'badge-safety-starter' => Icons.bolt_outlined,
+        'badge-perfect-score' => Icons.star_outline,
+        'badge-champion' => Icons.emoji_events_outlined,
+        _ => Icons.workspace_premium_outlined,
+      };
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -51,6 +80,18 @@ class _QuizScreenState extends State<QuizScreen> {
     final quizzes = _visibleQuizzes;
     final completedCount = _bestScores.length;
     final totalQuizzes = kGasSafetyQuizzes.length;
+    final totalPoints = _totalPoints;
+    final hasPerfect = _hasPerfectScore;
+    final rank = safetyRankForPoints(totalPoints);
+    final unlockedCount = kKnowledgeBadges
+        .where(
+          (b) => b.isUnlocked(
+            totalPoints: totalPoints,
+            completedQuizzes: completedCount,
+            hasPerfectScore: hasPerfect,
+          ),
+        )
+        .length;
 
     return ListView(
       padding: const EdgeInsets.all(AppConstants.spacingMd),
@@ -130,6 +171,115 @@ class _QuizScreenState extends State<QuizScreen> {
                     valueColor: const AlwaysStoppedAnimation<Color>(
                       AppColors.tealLight,
                     ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppConstants.spacingMd),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppConstants.spacingMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.teal,
+                      child: Icon(
+                        Icons.workspace_premium_outlined,
+                        color: AppColors.white,
+                      ),
+                    ),
+                    const SizedBox(width: AppConstants.spacingSm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Knowledge Challenge',
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            '$rank • $unlockedCount/${kKnowledgeBadges.length} badges',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.orange.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Text(
+                        '$totalPoints pts',
+                        style: const TextStyle(
+                          color: AppColors.orange,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppConstants.spacingSm),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final badge in kKnowledgeBadges)
+                        Builder(
+                          builder: (context) {
+                            final unlocked = badge.isUnlocked(
+                              totalPoints: totalPoints,
+                              completedQuizzes: completedCount,
+                              hasPerfectScore: hasPerfect,
+                            );
+                            final accent =
+                                unlocked ? AppColors.teal : theme.disabledColor;
+                            return Padding(
+                              padding: const EdgeInsets.only(
+                                right: AppConstants.spacingSm,
+                              ),
+                              child: Chip(
+                                avatar: Icon(
+                                  _badgeIcon(badge.id),
+                                  size: 16,
+                                  color: accent,
+                                ),
+                                label: Text(
+                                  badge.title,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: unlocked
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: unlocked
+                                        ? AppColors.teal
+                                        : theme.textTheme.bodySmall?.color,
+                                  ),
+                                ),
+                                side: BorderSide(
+                                  color: accent.withValues(alpha: 0.4),
+                                ),
+                                backgroundColor: unlocked
+                                    ? AppColors.teal.withValues(alpha: 0.1)
+                                    : null,
+                              ),
+                            );
+                          },
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -231,7 +381,7 @@ class _QuizScreenState extends State<QuizScreen> {
                                 ),
                                 if (bestScore != null)
                                   Text(
-                                    'Best: $bestScore/$totalQuestions',
+                                    'Best: $bestScore/$totalQuestions • +${calculateQuizPoints(score: bestScore, total: totalQuestions)} pts',
                                     style: const TextStyle(
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w700,

@@ -9,6 +9,7 @@ import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_myth.dart';
 import 'package:gasguard/models/gas_safety_quiz.dart';
 import 'package:gasguard/models/gas_type_info.dart';
+import 'package:gasguard/models/knowledge_badge.dart';
 import 'package:gasguard/models/learning_module.dart';
 import 'package:gasguard/models/prevention_tip.dart';
 import 'package:gasguard/models/quick_reference.dart';
@@ -1591,5 +1592,30 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(emergencyQuiz.questions.first.explanation), findsOneWidget);
+  });
+
+  test('Knowledge challenge calculates points, ranks, and badges', () {
+    expect(calculateQuizPoints(score: 0, total: 5), 0);
+    expect(calculateQuizPoints(score: 3, total: 5), 55);
+    expect(calculateQuizPoints(score: 5, total: 5), 100);
+
+    expect(safetyRankForPoints(0), 'Safety Novice');
+    expect(safetyRankForPoints(100), 'Safety Aware');
+    expect(safetyRankForPoints(200), 'Safety Pro');
+    expect(safetyRankForPoints(400), 'GasGuard Champion');
+
+    expect(kKnowledgeBadges.length, 4);
+    expect(
+      kKnowledgeBadges
+          .where(
+            (b) => b.isUnlocked(
+              totalPoints: 100,
+              completedQuizzes: 1,
+              hasPerfectScore: true,
+            ),
+          )
+          .length,
+      3,
+    );
   });
 }
