@@ -1637,4 +1637,23 @@ void main() {
       }
     }
   });
+
+  testWidgets('Safety Search filters topics, gas info, and shows empty state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const GasGuardApp(initialRoute: AppRoutes.safetySearch),
+    );
+
+    expect(find.text('Search Safety'), findsOneWidget);
+    expect(find.text('All Safety Information'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzznomatch');
+    await tester.pumpAndSettle();
+    expect(find.text('No Matching Safety Info'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('All Safety Information'), findsOneWidget);
+  });
 }

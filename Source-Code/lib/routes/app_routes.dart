@@ -25,6 +25,7 @@ import '../screens/safety/family_emergency_plan_screen.dart';
 import '../screens/safety/offline_handbook_screen.dart';
 import '../screens/safety/safety_checklist_screen.dart';
 import '../screens/safety/safety_screen.dart';
+import '../screens/search/safety_search_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/usage/usage_history_screen.dart';
@@ -58,6 +59,7 @@ abstract final class AppRoutes {
   static const String cylinders = '/cylinders';
   static const String alerts = '/alerts';
   static const String safety = '/safety';
+  static const String safetySearch = '/safety-search';
   static const String usageHistory = '/usage-history';
   static const String settings = '/settings';
 
@@ -98,6 +100,7 @@ abstract final class AppRoutes {
             title: 'Safety Center',
             child: SafetyScreen(),
           ),
+      safetySearch: (_) => const SafetySearchScreen(),
       usageHistory: (_) => const UsageHistoryScreen(),
       settings: (_) => SettingsScreen(appState: appState),
     };
