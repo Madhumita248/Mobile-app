@@ -1656,4 +1656,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('All Safety Information'), findsOneWidget);
   });
+
+  testWidgets('Bookmarks screen saves and removes favorite safety topics', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const GasGuardApp(initialRoute: AppRoutes.bookmarks),
+    );
+
+    expect(find.text('No Bookmarks Yet'), findsOneWidget);
+    expect(find.text('0 saved'), findsOneWidget);
+
+    final saveButton = find.byTooltip('Save bookmark').first;
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 saved'), findsOneWidget);
+    expect(find.text('No Bookmarks Yet'), findsNothing);
+
+    await tester.tap(find.byTooltip('Remove bookmark').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 saved'), findsOneWidget);
+    expect(find.text('No Bookmarks Yet'), findsOneWidget);
+  });
 }

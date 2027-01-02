@@ -5,6 +5,7 @@ import '../screens/alerts/alerts_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/registration_screen.dart';
 import '../screens/cylinders/cylinders_screen.dart';
+import '../screens/learn/bookmarks_screen.dart';
 import '../screens/learn/emergency_dos_donts_screen.dart';
 import '../screens/learn/emergency_guide_screen.dart';
 import '../screens/learn/gas_types_screen.dart';
@@ -46,6 +47,7 @@ abstract final class AppRoutes {
   static const String preventionGuide = '/prevention-guide';
   static const String mythVsReality = '/myth-vs-reality';
   static const String learningModules = '/learning-modules';
+  static const String bookmarks = '/bookmarks';
   static const String scenarioLearning = '/scenario-learning';
   static const String specialAwareness = '/special-awareness';
   static const String emergencyGuide = '/emergency-guide';
@@ -78,6 +80,7 @@ abstract final class AppRoutes {
       preventionGuide: (_) => PreventionGuideScreen(appState: appState),
       mythVsReality: (_) => const MythVsRealityScreen(),
       learningModules: (_) => LearningModulesScreen(appState: appState),
+      bookmarks: (_) => BookmarksScreen(appState: appState),
       scenarioLearning: (_) => const ScenarioLearningScreen(),
       specialAwareness: (_) => const SpecialAwarenessScreen(),
       emergencyGuide: (_) => EmergencyGuideScreen(appState: appState),
