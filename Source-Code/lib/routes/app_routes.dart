@@ -13,6 +13,7 @@ import '../screens/learn/learning_modules_screen.dart';
 import '../screens/learn/myth_vs_reality_screen.dart';
 import '../screens/learn/prevention_guide_screen.dart';
 import '../screens/learn/quick_reference_screen.dart';
+import '../screens/learn/scenario_learning_screen.dart';
 import '../screens/learn/special_awareness_screen.dart';
 import '../screens/learn/warning_signs_screen.dart';
 import '../screens/main_shell.dart';
@@ -44,6 +45,7 @@ abstract final class AppRoutes {
   static const String preventionGuide = '/prevention-guide';
   static const String mythVsReality = '/myth-vs-reality';
   static const String learningModules = '/learning-modules';
+  static const String scenarioLearning = '/scenario-learning';
   static const String specialAwareness = '/special-awareness';
   static const String emergencyGuide = '/emergency-guide';
   static const String emergencyDosDonts = '/emergency-dos-donts';
@@ -74,6 +76,7 @@ abstract final class AppRoutes {
       preventionGuide: (_) => PreventionGuideScreen(appState: appState),
       mythVsReality: (_) => const MythVsRealityScreen(),
       learningModules: (_) => LearningModulesScreen(appState: appState),
+      scenarioLearning: (_) => const ScenarioLearningScreen(),
       specialAwareness: (_) => const SpecialAwarenessScreen(),
       emergencyGuide: (_) => EmergencyGuideScreen(appState: appState),
       emergencyDosDonts: (_) => const EmergencyDosDontsScreen(),

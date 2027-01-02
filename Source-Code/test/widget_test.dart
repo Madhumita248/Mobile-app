@@ -4,6 +4,7 @@ import 'package:gasguard/core/constants/app_constants.dart';
 import 'package:gasguard/models/audience_safety_guide.dart';
 import 'package:gasguard/models/emergency_contact.dart';
 import 'package:gasguard/models/emergency_dos_donts.dart';
+import 'package:gasguard/models/emergency_scenario.dart';
 import 'package:gasguard/models/emergency_step.dart';
 import 'package:gasguard/models/gas_leak_cause.dart';
 import 'package:gasguard/models/gas_myth.dart';
@@ -1617,5 +1618,23 @@ void main() {
           .length,
       3,
     );
+  });
+
+  test('Emergency scenarios catalog has valid choices and explanations', () {
+    expect(kEmergencyScenarios.length, 4);
+    for (final scenario in kEmergencyScenarios) {
+      expect(scenario.title, isNotEmpty);
+      expect(scenario.situation, isNotEmpty);
+      expect(scenario.choices.length, 3);
+      expect(
+        scenario.choices.where((c) => c.isRecommended).length,
+        1,
+      );
+      for (final choice in scenario.choices) {
+        expect(choice.label, isNotEmpty);
+        expect(choice.outcome, isNotEmpty);
+        expect(choice.explanation, isNotEmpty);
+      }
+    }
   });
 }
