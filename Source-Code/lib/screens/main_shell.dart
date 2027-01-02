@@ -18,13 +18,6 @@ class MainShell extends StatelessWidget {
 
   final AppState appState;
 
-  static const List<String> _titles = [
-    AppConstants.appName,
-    'Learn',
-    'Quiz',
-    'Profile',
-  ];
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -54,6 +47,12 @@ class MainShell extends StatelessWidget {
                 ? const GasGuardLogoWordmark(onDark: true)
                 : Text(titles[selectedIndex]),
             actions: [
+              IconButton(
+                tooltip: 'Search Safety',
+                icon: const Icon(Icons.search),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.safetySearch),
+              ),
               IconButton(
                 tooltip: 'Usage History',
                 icon: const Icon(Icons.history_outlined),

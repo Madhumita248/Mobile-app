@@ -1695,4 +1695,28 @@ void main() {
     expect(const AppStrings('ml').home, 'ഹോം');
     expect(const AppStrings('kn').home, 'ಹೋಮ್');
   });
+
+  testWidgets('Settings opens Language Settings and updates app language', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const GasGuardApp(initialRoute: AppRoutes.home));
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Language'), findsOneWidget);
+
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+    expect(find.text('Supported Languages (A–Z)'), findsOneWidget);
+
+    final tamilTile = find.text('Tamil');
+    await tester.scrollUntilVisible(
+      tamilTile,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(tamilTile);
+    await tester.pumpAndSettle();
+    expect(find.text('மொழி'), findsOneWidget);
+  });
 }

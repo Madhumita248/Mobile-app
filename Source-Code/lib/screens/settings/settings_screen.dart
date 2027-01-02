@@ -18,18 +18,19 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
-      body: ListenableBuilder(
-        listenable: appState,
-        builder: (context, _) {
-          final profile = appState.userProfile;
-          final preferences = appState.userPreferences;
-          final isDark = Theme.of(context).brightness == Brightness.dark;
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final profile = appState.userProfile;
+        final preferences = appState.userPreferences;
+        final selectedLang = appState.selectedLanguage;
+        final isDark = Theme.of(context).brightness == Brightness.dark;
 
-          return ListView(
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(appState.strings.settings),
+          ),
+          body: ListView(
             padding: const EdgeInsets.all(AppConstants.spacingMd),
             children: [
               const SectionHeader(title: 'Account'),
@@ -95,6 +96,21 @@ class SettingsScreen extends StatelessWidget {
                         selected: {appState.themeMode},
                         onSelectionChanged: (selection) => appState.setThemeMode(selection.first),
                       ),
+                      const Divider(height: AppConstants.spacingLg),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.language_outlined),
+                        title: Text(
+                          appState.strings.language,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          '${selectedLang.name} (${selectedLang.nativeName})',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context)
+                            .pushNamed(AppRoutes.languageSettings),
+                      ),
                     ],
                   ),
                 ),
@@ -150,9 +166,9 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
