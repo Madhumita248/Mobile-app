@@ -1,99 +1,106 @@
-# <App Name>
+# GasGuard
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Application ID:** `553`  
+> **Platform:** Android / Cross-platform (Flutter)  
+> **Latest Release:** `v1.0.0`  
+> **Status:** Completed
 
 ---
 
 ## Description
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
+**GasGuard** is an offline-first gas safety awareness, emergency response, and household readiness mobile application built with Flutter and Material 3. It helps households, elderly residents, children, and commercial kitchen staff prevent gas leaks, recognize warning signs early, and act safely during suspected gas emergencies.
 
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+Users can navigate smoothly across **Home**, **Learn**, **Quiz**, and **Profile** tabs, explore illustrated guides and an offline safety handbook, practice real-world emergency scenarios, test their knowledge with multiple-choice quizzes (earning points, ranks, and badges), bookmark favorite topics, search all bundled safety information, and switch the interface between **9 alphabetically ordered languages** (including English, Tamil, Hindi, Malayalam, and Kannada). All core safety guidance works completely offline with local persistence for family emergency plans and contacts.
 
 ---
 
-## Outcome
+## Objectives
 
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
+- **Prevent Accidents:** Educate users on LPG, PNG, CNG, Biogas, and Carbon Monoxide (CO) risks and everyday prevention habits.
+- **Accelerate Emergency Response:** Provide clear, step-by-step emergency instructions, Do's & Don'ts, and verified helpline numbers (`1906`, `112`).
+- **Promote Inclusive Safety:** Offer an Accessibility Emergency Mode with large text, high-contrast controls, and audience-specific guides for kids, elderly users, and workplaces.
+- **Reinforce Learning:** Turn passive reading into active practice through interactive quizzes, detailed answer explanations, points, badges, and fictional emergency scenarios.
+- **Ensure Offline Reliability:** Keep critical emergency handbooks, checklists, and search available without an internet connection.
 
 ---
 
-## Technology Used
+## Outcomes
 
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+- **Comprehensive Safety Hub:** Delivered a complete multi-screen Flutter application covering onboarding, dashboard, safety center, learning library, interactive quizzes, scenario learning, global search, bookmarks, and multilingual settings.
+- **Actionable Emergency Tools:** Equipped users with an interactive 6-step emergency leak guide, offline safety handbook, quick reference pocket card, household safety checklist with readiness score, and saved family emergency plan.
+- **Gamified Awareness:** Implemented 4 themed multiple-choice quizzes (20 questions), instant answer feedback with full explanations, challenge points, safety ranks, and 4 unlockable badges.
+- **Accessible & Multilingual UX:** Supports light/dark/system themes, high-contrast accessibility mode, and 9 alphabetically sorted languages applied reactively through `AppState`.
 
 ---
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Home Dashboard & Safety Status:** Quick-access grid (`Cylinders`, `Alerts`, `Safety Center`, `Usage History`, `Preferences`, `My Profile`) and filterable safety topics with detail bottom sheets.
+- **Offline Safety Handbook:** Bundled emergency steps, Do's & Don'ts, India helpline numbers, everyday prevention tips, and post-leak recovery checklist available without internet.
+- **Emergency Response Suite:** Interactive 6-step leak guide, Quick Reference Pocket Card, Emergency Do's & Don'ts filterable rules, Emergency Contacts directory (with local custom contacts), Family Emergency Plan, and Accessibility Mode.
+- **Safety Learning Hub:** Searchable safety library with progress tracking, Gas Types Guide, Causes of Gas Leaks, Illustrated Warning Signs, Prevention Guide checklist, Myth vs Reality cards, Learning Modules, and Special Awareness guides.
+- **Scenario Learning:** 4 fictional gas emergency scenarios with 3 educational response choices each, showing outcomes and safety reasoning.
+- **Gas Safety Quizzes & Results:** 4 offline multiple-choice quizzes (5 questions each) featuring live progress tracking, score summaries, correct answers, and detailed explanations for every question.
+- **Knowledge Challenge:** Points, safety ranks (`Safety Novice` to `GasGuard Champion`), and unlockable badges for completing quiz challenges.
+- **Unified Safety Search:** Search across all safety topics, emergency steps, prevention tips, warning signs, gas types, quizzes, and scenarios with category filters.
+- **Bookmarks:** Save, browse, remove, and clear favorite safety topics for quick access.
+- **Language Settings:** Alphabetically sorted list of 9 languages (**Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Tamil, Telugu**) with native scripts applied immediately via `AppState`.
+- **Household Safety Checklist:** Room-by-room inspection audit with custom items, readiness percentage, and save/reset actions.
 
 ---
 
-## Screenshots
+## Technical Workflow
 
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
+```mermaid
+flowchart TD
+    A["Splash & Welcome"] --> B["Register / Login"]
+    B --> C["MainShell (Home / Learn / Quiz / Profile)"]
+    C --> D["Home Dashboard & Safety Center"]
+    C --> E["Safety Learning Hub & Scenarios"]
+    C --> F["Quiz Hub, Results & Badges"]
+    C --> G["Profile, Preferences & Settings"]
+    D --> H["Offline Handbook, Checklist & Emergency Tools"]
+    G --> I["Language Settings (A-Z) & Theme Mode"]
+    C --> J["Unified Safety Search & Bookmarks"]
+```
 
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
+1. **State Management:** `AppState` (`ChangeNotifier`) centralizes active navigation tab, theme mode, accessibility mode, user profile, preferences, completed topics/lessons, bookmarks, custom contacts, household checklist, and selected language.
+2. **Persistence:** `SharedPreferences` persists family emergency plans, meeting location, and custom emergency contacts locally on the device.
+3. **Navigation:** Named routes registered in `AppRoutes` connect all standalone and nested screens cleanly with `MaterialPageRoute` for detail/player flows.
+4. **Offline Content:** Curated static Dart models (`lib/models/`) bundle all emergency steps, guides, quizzes, scenarios, badges, and localized labels directly into the app binary.
 
 ---
 
-## Latest Release & APK
+## Technologies Used
 
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
+| Category | Technology / Tool |
+| --- | --- |
+| **Framework & Language** | Flutter, Dart |
+| **UI & Design** | Material 3 (`ThemeData`, light/dark/system themes, custom color palette) |
+| **State Management** | `ChangeNotifier` (`AppState`) & `ListenableBuilder` |
+| **Local Persistence** | `shared_preferences` |
+| **Localization** | Custom `AppLanguage` & `AppStrings` (9 languages, A–Z) |
+| **Testing & Quality** | `flutter_test`, `flutter analyze` |
+| **Version Control** | Git & GitHub |
+
+---
+
+## End Users
+
+- **Households & Families:** Daily LPG/PNG users seeking clear leak prevention habits, safety checklists, and family emergency plans.
+- **Children & Elderly Residents:** Users who benefit from simplified guidance, large text, and high-contrast Accessibility Emergency Mode.
+- **Commercial Kitchens & Small Businesses:** Cafes and workplaces needing structured emergency response protocols and staff awareness training.
+- **Safety Trainers & Students:** Learners practicing gas safety scenarios and testing knowledge via offline quizzes.
+
+---
+
+## Benefits
+
+- **Always Available:** Works 100% offline during emergencies when internet connectivity may be unavailable.
+- **Reduces Human Error:** Clear Do's & Don'ts and realistic scenario training help users avoid spark hazards and delayed evacuations.
+- **Accessible & Inclusive:** High-contrast layouts, large text mode, and 9 regional languages broaden reach across diverse households.
+- **Measurable Readiness:** Household safety checklist percentages, quiz scores, and challenge badges encourage continuous improvement.
 
 ---
 
@@ -101,67 +108,61 @@ To set a custom Android app icon:
 
 ```text
 .
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
+├── Source-Code/
+│   ├── lib/
+│   │   ├── core/constants/     # Spacing, radius, app metadata
+│   │   ├── models/             # Safety guides, quizzes, scenarios, badges, languages
+│   │   ├── providers/          # AppState (ChangeNotifier)
+│   │   ├── routes/             # Named route registry (AppRoutes)
+│   │   ├── screens/            # Auth, Dashboard, Learn, Quiz, Safety, Search, Settings
+│   │   ├── theme/              # AppColors & light/dark AppTheme
+│   │   ├── utils/              # Form validators
+│   │   └── widgets/            # Shared UI components & logo
+│   └── test/
+│       └── widget_test.dart    # Unit & widget tests
+├── apk/                        # Release APK output folder
+├── assets/                     # App icons & screenshots
+└── README.md                   # Project documentation
 ```
 
 ---
 
-## Getting Started (How to Run)
+## Getting Started
 
-### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
-
-### Run Locally
 ```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Install Flutter dependencies
 cd Source-Code
 flutter pub get
-
-# 3. Run the app
 flutter run
 ```
 
+### Run Tests & Static Analysis
+
+```bash
+cd Source-Code
+flutter analyze
+flutter test
+```
+
 ### Build Release APK
+
 ```bash
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
 
 ---
 
-## Testing & Verification
+## Licensing
 
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
+This project is released for **educational and personal safety awareness purposes** under the **MIT License**.
 
----
+```text
+Copyright (c) 2027 GasGuard (Application ID: 553)
 
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, subject to the above copyright notice being included
+in all copies or substantial portions of the Software.
+```
